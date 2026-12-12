@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Churned.</title>
+<meta name="claude:search" content="Churned is a private, mobile-first ice cream recipe app built as a Christmas gift for a home ice cream maker. It holds 26 founding recipes with batch scaling, ingredient checklists, guided step-by-step cooking with timers, a recipe laboratory for inventing flavors, a batch journal with tasting scores, and a shopping list. Powder blue, chocolate brown and strawberry pink, like a boutique creamery.">
+<meta name="theme-color" content="#B9D9EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Churned">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
+<style>
+:root{color-scheme:light;--blue:#B9D9EC;--blue2:#A9CDE3;--choc:#493126;--pink:#F3B5C8;--cream:#FFF8EB;--caramel:#C58E50;--esp:#765446;--deep:#30231F;--muted:#79685E;--line:#EADFCB;--card:#FFFFFF;--rasp:#C9607C;--mint:#C9E4D5;
+--r:20px;--rs:12px;--pad:20px;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px);
+--fh:'Nunito','Plus Jakarta Sans',ui-rounded,system-ui,sans-serif;--fb:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--cream);color:var(--choc);font:16px/1.55 var(--fb);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{font-family:var(--fh);margin:0;line-height:1.1;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:2px;border-radius:8px}
+.num,.amt,.tm{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* layout */
+#app{min-height:100vh;padding-bottom:calc(92px + var(--safeB))}
+.wrap{max-width:1100px;margin:0 auto;padding:0 var(--pad)}
+.read{max-width:720px;margin:0 auto;padding:0 var(--pad)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--cream) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:var(--safeT)}
+.top.blue{background:color-mix(in srgb,var(--blue) 92%,transparent)}
+.topin{display:flex;align-items:center;gap:6px;height:58px;max-width:1100px;margin:0 auto;padding:0 12px}
+.topin .grow{flex:1;display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--choc);position:relative}
+.ib:active{background:rgba(73,49,38,.08)}
+.ib svg{width:23px;height:23px}
+.badge{position:absolute;top:6px;right:5px;min-width:17px;height:17px;border-radius:9px;background:var(--rasp);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.mark{font-family:var(--fh);font-weight:900;letter-spacing:-.035em;color:var(--choc);line-height:1}
+.est{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--esp)}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,#fff 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:var(--safeB)}
+.nav .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px;margin:0 auto}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none;min-height:58px}
+.nav a svg{width:24px;height:24px}
+.nav a[aria-current=page]{color:var(--choc)}
+.nav a[aria-current=page] .dot{background:var(--pink)}
+.nav .dot{width:44px;height:30px;border-radius:15px;display:grid;place-items:center;margin-bottom:1px}
+
+/* type */
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.h-hero{font-size:clamp(36px,9vw,52px);font-weight:900}
+.h-coll{font-size:clamp(26px,6.5vw,32px);font-weight:900}
+.h-rec{font-size:clamp(30px,8vw,40px);font-weight:900}
+.h-sec{font-size:21px;font-weight:800;margin:34px 0 12px}
+.lead{font-size:17px;color:var(--esp)}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:26px;font-weight:800;font-size:16px;background:var(--choc);color:var(--cream);text-decoration:none;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:transparent;color:var(--choc);box-shadow:inset 0 0 0 2px var(--choc)}
+.btn.soft{background:#fff;color:var(--choc);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.btn.pink{background:var(--pink);color:var(--choc)}
+.btn.gold{background:var(--caramel);color:#fff}
+.btn.sm{min-height:44px;padding:0 16px;font-size:14.5px}
+.btn.wide{width:100%}
+.btn svg{width:20px;height:20px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.link{color:var(--choc);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip svg{vertical-align:-3px;margin-right:4px}
+.chip{max-width:100%;line-height:1.35;display:inline-block;padding:6px 12px;border-radius:999px;background:#fff;font-size:13.5px;font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.chip.alc{background:#30231F;color:#F5D9A8;box-shadow:none}
+.chip.st{background:transparent;box-shadow:inset 0 0 0 1.5px var(--caramel);color:#7A5426}
+.chip.ok{background:var(--mint);box-shadow:none}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{position:relative;display:flex;gap:16px;align-items:center;background:var(--card);border-radius:22px;padding:12px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(73,49,38,.05),0 0 0 1px rgba(73,49,38,.05);transition:transform .15s}
+.card:active{transform:scale(.985)}
+.sw{flex:none;width:76px;height:76px;border-radius:18px;display:grid;place-items:center;font-family:var(--fh);font-weight:900;font-size:26px;letter-spacing:-.02em;position:relative;overflow:hidden}
+.sw::after{content:'';position:absolute;left:-20%;right:-20%;bottom:-18px;height:30px;border-radius:50%;background:rgba(255,255,255,.22)}
+.card .body{flex:1;display:flex;flex-direction:column;gap:4px;padding-right:40px}
+.card h3{font-size:21px;font-weight:800;line-height:1.15}
+.card p{margin:0;font-size:15.5px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .tag{font-size:13px;font-weight:800;color:var(--caramel)}
+.fav{position:absolute;top:50%;margin-top:-22px;right:6px;width:44px;height:44px;display:grid;place-items:center;color:var(--rasp)}
+.fav svg{width:22px;height:22px}
+.panel{background:#fff;border-radius:var(--r);padding:20px;box-shadow:0 0 0 1px rgba(73,49,38,.06)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty h3{color:var(--choc);font-size:22px;margin-bottom:8px}
+
+/* hero */
+.hero{background:var(--blue);padding:22px 0 34px;border-radius:0 0 34px 34px}
+.hero .mark{font-size:clamp(64px,19vw,110px)}
+.feature{display:block;margin-top:22px;background:var(--cream);border-radius:26px;padding:22px;text-decoration:none;color:inherit;position:relative;overflow:hidden}
+.feature .scoop{position:absolute;right:-44px;top:-44px;width:130px;height:130px;border-radius:50%;background:#F3E3BF}
+.feature .scoop::after{content:'';position:absolute;left:28px;top:32px;width:36px;height:14px;border-radius:50%;background:rgba(255,255,255,.7);transform:rotate(-30deg)}
+.feature>*{position:relative}
+.collhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:38px 0 14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:0 calc(-1*var(--pad));padding-inline:var(--pad);scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a,.tabs button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--line);font-weight:700;font-size:14px;text-decoration:none;color:var(--choc);display:inline-flex;align-items:center;white-space:nowrap}
+.tabs [aria-pressed=true]{background:var(--choc);color:var(--cream);box-shadow:none}
+
+/* reserve */
+.reserve{background:var(--deep);color:#F6ECDD;min-height:100vh}
+.reserve .top{background:color-mix(in srgb,var(--deep) 92%,transparent)}
+.reserve .ib,.reserve .mark{color:#F6ECDD}
+.reserve .card{background:#3B2C26;color:#F6ECDD;box-shadow:0 0 0 1px rgba(197,142,80,.25)}
+.reserve .card p,.reserve .muted,.reserve .eyebrow{color:#CDB89E}
+.reserve .h-coll,.reserve h2{color:#F6ECDD}
+.gold{color:var(--caramel)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--caramel),transparent);margin:18px 0}
+
+/* recipe page */
+.rhead{padding:8px 0 6px}
+.swbar{height:10px;border-radius:5px;width:72px;margin:14px 0 16px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.fact{background:#fff;border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 0 0 1px var(--line)}
+.fact b{display:block;font-size:15px;font-family:var(--fh);font-weight:800}
+.fact span{font-size:11.5px;color:var(--muted);font-weight:600}
+.warnbox svg{width:22px;height:22px;flex:none;margin-top:1px}
+.warnbox{display:flex;gap:10px;background:#30231F;color:#F6E3C3;border-radius:14px;padding:14px 16px;margin:12px 0;font-size:14.5px}
+.notebox{background:#fff;border-left:4px solid var(--caramel);border-radius:8px 14px 14px 8px;padding:12px 16px;margin:10px 0;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-radius:16px;padding:4px;box-shadow:0 0 0 1px var(--line)}
+.seg button{min-height:46px;border-radius:12px;font-weight:800;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--choc);color:var(--cream)}
+.cols{display:grid;gap:8px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}.cols>.stick{position:sticky;top:76px}}
+.ing{list-style:none;margin:0;padding:0}
+.ing li label{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);min-height:52px;cursor:pointer}
+.ing input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px #CDBFA9;display:grid;place-items:center;margin:0;background:#fff}
+.ing input:checked{background:var(--choc);box-shadow:none}
+.ing input:checked::after{content:'';width:7px;height:13px;border:solid var(--cream);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ing .amt{flex:none;min-width:72px;font-weight:800;font-size:17px}
+.ing .nm{flex:1;font-size:16px}
+.ing input:checked~.amt,.ing input:checked~.nm{opacity:.5}
+.ing input:checked~.nm{text-decoration:line-through}
+.gname{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--esp);margin:18px 0 2px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:var(--choc);border-radius:3px;transition:width .3s}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps .n{width:36px;height:36px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:900;font-family:var(--fh);font-size:15px}
+.steps h4{font-size:17px;font-weight:800;margin:6px 0 4px}
+.steps p{margin:0;font-size:16px}
+.temp{display:inline-flex;gap:6px;align-items:center;margin-top:8px;padding:5px 11px;border-radius:999px;background:#FDE6D3;font-weight:800;font-size:14px;color:#7A3B1A}
+.sticky-cta{position:sticky;bottom:calc(76px + var(--safeB));z-index:15;padding:12px 0 4px;background:linear-gradient(transparent,var(--cream) 30%)}
+ul.plain{padding-left:20px;margin:0}
+ul.plain li{margin:4px 0}
+
+/* forms */
+.fld{display:block;margin:14px 0}
+.fld>span{display:block;font-size:13.5px;font-weight:800;margin-bottom:6px}
+.in,select.in,textarea.in{width:100%;min-height:50px;border-radius:14px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #DCCDB5;padding:12px 14px;font-size:16px}
+textarea.in{min-height:96px;resize:vertical;line-height:1.45}
+.in:focus{outline:none;box-shadow:inset 0 0 0 2.5px var(--choc)}
+.stars{display:flex;gap:4px}
+.stars button{width:46px;height:46px;display:grid;place-items:center;color:#D9C9AE}
+.stars button[aria-pressed=true]{color:var(--caramel)}
+.stars svg{width:32px;height:32px}
+.stars.sm button{width:36px;height:36px}.stars.sm svg{width:22px;height:22px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pick button{text-align:left;padding:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--line);min-height:70px}
+.pick button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--choc)}
+.pick b{display:block;font-size:15px}.pick span{font-size:12.5px;color:var(--muted)}
+.colors{display:flex;flex-wrap:wrap;gap:10px}
+.colors button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--choc)}
+.erow{background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 0 0 1px var(--line)}
+.erow .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.erow .g3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:8px}
+.erow .ctl{display:flex;gap:2px;justify-content:flex-end;margin-top:6px}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tokens button{padding:4px 10px;border-radius:10px;background:var(--cream);font-size:13px;font-weight:700;min-height:32px}
+.wizbar{display:flex;gap:6px;margin:10px 0 20px}
+.wizbar i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.wizbar i.on{background:var(--choc)}
+
+/* cooking mode */
+.cook{position:fixed;inset:0;z-index:50;background:var(--cream);display:flex;flex-direction:column;padding-top:var(--safeT);padding-bottom:var(--safeB)}
+.cook .bar{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.cook .body{flex:1;overflow-y:auto;padding:12px 24px 24px;max-width:760px;width:100%;margin:0 auto}
+.cook .stepn{font-family:var(--fh);font-weight:900;font-size:15px;color:var(--esp);letter-spacing:.04em}
+.cook h2{font-size:clamp(30px,8vw,44px);font-weight:900;margin:6px 0 18px}
+.cook .txt{font-size:clamp(19px,4.8vw,23px);line-height:1.5}
+.cook .bigtemp{display:flex;align-items:baseline;gap:10px;margin:22px 0 6px;padding:18px 20px;border-radius:20px;background:#FDE6D3;color:#6B3115}
+.cook .bigtemp b{font-family:var(--fh);font-size:40px;font-weight:900;line-height:1}
+.cook .foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;padding:12px 20px 14px;max-width:760px;width:100%;margin:0 auto}
+.cook .enjoy{text-align:center;padding-top:8vh}
+.cook .enjoy h2{font-size:clamp(64px,20vw,110px)}
+.ckpill{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--line);margin-top:14px;font-weight:700;width:100%;text-align:left}
+.ckpill[aria-pressed=true]{background:var(--mint);box-shadow:none}
+
+/* timers */
+.tdock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + var(--safeB));z-index:55;display:flex;gap:8px;max-width:calc(100% - 24px);overflow-x:auto}
+.cook~.tdock,.tdock.incook{bottom:calc(84px + var(--safeB))}
+.tpill{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:24px;background:var(--choc);color:var(--cream);font-weight:800;box-shadow:0 6px 20px rgba(48,35,31,.25);min-height:44px}
+.tpill.done{background:var(--rasp);animation:pulse 1.2s ease-in-out infinite}
+.tpill small{font-weight:600;opacity:.8;font-size:12px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.timer{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--line);margin:10px 0}
+.timer .tm{font-family:var(--fh);font-size:30px;font-weight:900;min-width:110px}
+.timer.done{background:#FCE3EA}
+.timer .tl{flex:1;font-weight:700;font-size:14.5px}
+
+/* sheets & dialogs */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(48,35,31,.42);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(24px + var(--safeB));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:26px}}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#D9C9AE;margin:4px auto 14px}
+.sheet h2{font-size:26px;font-weight:900;margin-bottom:10px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;top:calc(14px + var(--safeT));transform:translateX(-50%);z-index:80;background:var(--choc);color:var(--cream);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.2);max-width:calc(100% - 32px);animation:fade .2s}
+.menu a,.menu button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--choc);font-weight:700;font-size:16px;text-align:left}
+.menu svg{width:22px;height:22px;flex:none}
+
+/* onboarding */
+.ob{position:fixed;inset:0;z-index:70;overflow-y:auto;display:flex;flex-direction:column;padding:calc(24px + var(--safeT)) 26px calc(26px + var(--safeB))}
+.ob .c{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;margin:0 auto;animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.ob .mark{font-size:clamp(60px,19vw,124px)}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0 0}
+.dots i{width:7px;height:7px;border-radius:4px;background:rgba(73,49,38,.25)}
+.dots i.on{width:22px;background:var(--choc)}
+.letter p{font-size:17px;line-height:1.65}
+.sig{font-family:var(--fh);font-weight:800;font-size:22px;font-style:italic}
+
+/* certificate */
+.cert{background:#FFFDF7;border-radius:6px;padding:12px;box-shadow:0 10px 40px rgba(73,49,38,.16);max-width:520px;margin:0 auto}
+.cert .in{border:2px solid var(--caramel);outline:1px solid var(--caramel);outline-offset:-8px;padding:34px 22px;text-align:center}
+.cert .mark{font-size:44px}
+.cert .tt{font-size:12px;letter-spacing:.24em;font-weight:800;color:#7A5426;margin:14px 0 22px}
+.cert .who{font-family:var(--fh);font-size:46px;font-weight:900;margin:6px 0}
+.cert .role{font-family:var(--fh);font-size:21px;font-weight:800;margin:6px 0}
+.cert p{margin:4px 0;font-size:15px}
+.cert .no{font-size:12.5px;letter-spacing:.14em;font-weight:800;color:#7A5426;margin-top:20px}
+
+/* search */
+.sbar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:0 6px 0 14px;box-shadow:inset 0 0 0 1.5px #DCCDB5;min-height:54px}
+.sbar input{flex:1;border:0;background:none;font-size:17px;min-height:50px;outline:none}
+.shopg h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--esp);margin:22px 0 4px}
+.stars-ro{color:var(--caramel);letter-spacing:1px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat div{background:#fff;border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 0 0 1px var(--line)}
+.stat b{display:block;font-family:var(--fh);font-size:28px;font-weight:900}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.batch{display:block;background:#fff;border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:0 0 0 1px var(--line);text-decoration:none;color:inherit;width:100%;text-align:left}
+.batch .bn{font-family:var(--fh);font-weight:900;color:var(--caramel);font-size:14px}
+.photo{width:100%;border-radius:16px;display:block;margin:10px 0}
+details.acc{background:#fff;border-radius:16px;margin:10px 0;box-shadow:0 0 0 1px var(--line)}
+details.acc summary{padding:16px;font-weight:800;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;min-height:56px;align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+';font-size:22px;color:var(--muted)}
+details.acc[open] summary::after{content:'–'}
+details.acc .b{padding:0 16px 16px}
+.princ{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;margin:12px 0}
+.princ b.n{font-family:var(--fh);font-weight:900;color:var(--caramel);font-size:20px}
+
+/* print */
+.printonly{display:none}
+@media print{
+ body{background:#fff;color:#000}
+ .top,.nav,.tdock,.noprint,.sticky-cta,.fav,.seg,.scrim,.toast{display:none!important}
+ #app{padding:0}
+ .printonly{display:block}
+ .ing input{box-shadow:inset 0 0 0 1.5px #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .ing input:checked~.nm{text-decoration:none}.ing input:checked~*{opacity:1}
+ .steps li{break-inside:avoid}
+ .fact,.notebox,.panel{box-shadow:0 0 0 1px #ccc}
+ .hand{height:180px;border:1px solid #bbb;border-radius:8px;margin-top:10px}
+ body.printing-cert #app>*:not(.certprint){display:none!important}
+}
+
+</style>
+</head>
+<body>
+<div id="app"><div style="position:fixed;inset:0;background:#B9D9EC;display:grid;place-items:center;text-align:center;color:#493126"><div><div style="font:900 72px/1 Nunito,ui-rounded,system-ui,sans-serif;letter-spacing:-.035em">Churned.</div><div style="font:700 11px/2 system-ui;letter-spacing:.16em;margin-top:10px">EST. 2026</div></div></div></div>
+<noscript><p style="padding:20px">Churned needs JavaScript turned on.</p></noscript>
+<script>
+/* Churned — founding recipe database (Founding Edition, formulation v2026.1)
+   Ingredient tuple: [id, amount, unit, name, opts]  unit: g | mL | tsp | ct | asneeded
+   Step tokens: {id} = scaled amount of ingredient id, {w:200} = scaled weight in grams. */
+const G=(name,items)=>({name,items:items.map(([id,amt,unit,n,o])=>Object.assign({id,amt,unit,name:n},o||{}))});
+
+const COOL='Set the bowl in an ice-water bath and stir now and then until the base is 40°F or below.';
+function tail(o={}){
+  const s=[];
+  s.push({t:'Cool quickly',x:(o.cool?o.cool+' ':'')+COOL,temp:'≤40'});
+  if(o.afterCool)s.push(...o.afterCool);
+  s.push({t:'Age the base',x:(o.ageText||'Cover and refrigerate for 4–12 hours.')+(o.age?' '+o.age:''),timer:o.ageMin||240,timerLabel:'Aging the base'});
+  if(o.beforeChurn)s.push(...o.beforeChurn);
+  s.push({t:'Churn',x:(o.preChurn?o.preChurn+' ':'')+'Churn in your prepared ice cream maker until it reaches soft-serve consistency — usually 20–30 minutes, but texture and your machine’s instructions come first. Never fill past the max fill line; divide the base into batches if needed.'+(o.churn?' '+o.churn:''),timer:25,timerLabel:'Churning'});
+  s.push({t:'Harden',x:(o.pack?o.pack+' ':'Transfer to a chilled, freezer-safe container. ')+'Cover and freeze at 0°F or colder for 4–6 hours, until firm.',temp:'≤0',timer:240,timerLabel:'Hardening'});
+  if(o.after)s.push(...o.after);
+  return s;
+}
+function custard(o={}){
+  const s=[];
+  if(o.pre)s.push(...o.pre);
+  s.push({t:o.warmT||'Warm the dairy',x:o.warm||'Combine {cream} heavy cream and {milk} whole milk in a medium saucepan. Warm gently to 150–160°F — steaming, never boiling.',temp:'150–160'});
+  if(o.infuse)s.push({t:o.infuse.t,x:o.infuse.x,timer:o.infuse.min,timerLabel:o.infuse.label});
+  if(o.afterInfuse)s.push(...o.afterInfuse);
+  s.push({t:'Whisk the yolks',x:o.whisk||'In a separate bowl, whisk {yolks} egg yolks with {sugar} granulated sugar and {salt} fine sea salt until smooth.'});
+  s.push({t:'Temper the yolks',x:'Slowly ladle about a cup of the warm dairy into the yolks while whisking constantly. Repeat once more, then pour the tempered yolks back into the saucepan.'});
+  s.push({t:'Cook the custard',x:'Stir continuously over gentle heat until the custard reaches 170–175°F and lightly coats the spatula. Do not let it boil.',temp:'170–175',warn:'Confirm with an instant-read thermometer — never judge an egg custard by timer alone.'});
+  s.push({t:o.strainT||'Strain',x:o.strain||'Pour the custard through a fine-mesh sieve into a clean, heatproof bowl.'});
+  if(o.mid)s.push(...o.mid);
+  return s.concat(tail(o));
+}
+const STD=[['cream',400,'g','heavy cream'],['milk',300,'g','whole milk']];
+const BASE=(c,m,s,y)=>[['cream',c,'g','heavy cream'],['milk',m,'g','whole milk'],['sugar',s,'g','granulated sugar']].concat(y?[['yolks',y,'g','egg yolks']]:[]).concat([['salt',1,'g','fine sea salt']]);
+const EGGLESS_NOTE='This formulation is intentionally egg-free.';
+
+const RECIPES=[
+{id:'vanilla',n:1,title:'Madagascar Vanilla Bean',coll:'classics',accent:'#F3E3BF',designation:'The Inaugural Batch · Batch No. 001',
+ desc:'An extraordinary expression of simplicity. A silky French-style custard infused with genuine Madagascar Bourbon vanilla.',
+ base:'French-style custard',allergens:['Milk','Eggs'],extra:['knife'],
+ groups:[G('Custard base',BASE(400,300,140,90)),G('Vanilla',[['bean',1.5,'ct','Madagascar Bourbon vanilla beans']])],
+ steps:custard({pre:[{t:'Prepare the vanilla',x:'Split {bean} vanilla beans lengthwise and scrape out the seeds with the back of a knife. Keep the pods — they go in too.'}],
+  warm:'Combine {cream} heavy cream, {milk} whole milk, and the vanilla seeds and pods in a medium saucepan. Heat gently until steaming, about 150–160°F.',
+  infuse:{t:'Infuse the vanilla',x:'Take the pan off the heat, cover, and let the vanilla infuse for 20 minutes. Rewarm gently to 150–160°F before tempering.',min:20,label:'Vanilla infusion'},
+  strain:'Remove the vanilla pods, then strain the custard through a fine-mesh sieve. The tiny black seeds will pass through — that’s the point.'}),
+ notes:['This is the benchmark recipe for Churned. Made with pure Madagascar vanilla beans only — no extract.','Record the actual finished yield and texture — this is the batch every other flavor is measured against.','This master formulation takes priority over earlier cookbook drafts.'],
+ serve:['A classic scoop in a chilled ramekin','Affogato with a double espresso poured over at the table','The base for any sundae']},
+
+{id:'chocolate',n:2,title:'Dark Chocolate',coll:'classics',accent:'#6B4433',
+ desc:'Deep, rich cocoa with an exceptionally smooth chocolate finish.',base:'Chocolate custard',allergens:['Milk','Eggs'],allergenNote:'Check chocolate packaging for additional allergens.',
+ groups:[G('Custard base',BASE(350,350,145,72)),G('Chocolate',[['cocoa',35,'g','Dutch-process cocoa powder'],['choc',90,'g','70% dark chocolate, chopped']])],
+ steps:custard({pre:[{t:'Bloom the cocoa',x:'In a medium saucepan, whisk {cocoa} Dutch-process cocoa into {milk} whole milk until completely smooth.'}],
+  warm:'Add {cream} heavy cream to the cocoa milk and warm gently to 150–160°F.',
+  strain:'Put {choc} chopped dark chocolate in a heatproof bowl and strain the hot custard over it.',
+  mid:[{t:'Melt in the chocolate',x:'Let the chocolate soften for about one minute, then whisk until glossy and completely smooth.',timer:1,timerLabel:'Chocolate softening'}]}),
+ notes:['Use high-quality chocolate that melts smoothly. Premium couverture is encouraged.'],
+ serve:['Shaved chocolate and a pinch of flaky salt','Between two warm cookies']},
+
+{id:'strawberry',n:3,title:'Strawberries & Cream',coll:'classics',accent:'#F3B5C8',
+ desc:'Bright strawberry flavor with a natural, beautiful rosy color.',base:'Eggless fruit cream',allergens:['Milk'],eggless:true,extra:['blender'],
+ groups:[G('Ice cream base',BASE(380,220,115,0)),G('Strawberry reduction',[['berries',300,'g','strawberries, hulled'],['fsugar',45,'g','granulated sugar'],['lemon',10,'g','lemon juice']])],
+ steps:[{t:'Reduce the strawberries',x:'Simmer {berries} strawberries with {fsugar} sugar, crushing and stirring, until about {w:200} remains. Weigh the pan (tared beforehand) to check.',timer:15,timerLabel:'Strawberry reduction'},
+  {t:'Purée',x:'Cool slightly, then blend with {lemon} lemon juice until smooth.'},
+  {t:'Dissolve the sugar',x:'Warm {milk} whole milk with {sugar} granulated sugar and {salt} fine sea salt to 120–140°F, stirring until dissolved.',temp:'120–140'},
+  {t:'Combine',x:'Let the milk cool, then blend it with the strawberry purée. Gently whisk in {cream} heavy cream.'}].concat(tail({ageText:'Cover and refrigerate for at least 4 hours.'})),
+ notes:['Reducing the strawberries controls excess water and gives a creamier texture.','Frozen strawberries work well when fresh berries are out of season.',EGGLESS_NOTE],
+ serve:['Fresh sliced strawberries on top','With shortcake biscuits and whipped cream']},
+
+{id:'mint',n:4,title:'Mint Chocolate Chip',coll:'classics',accent:'#C9E4D5',
+ desc:'Cool peppermint with delicate shards of dark chocolate.',base:'French-style custard',allergens:['Milk','Eggs'],
+ groups:[G('Custard base',BASE(400,300,145,72)),G('Flavoring',[['mint',0.5,'tsp','pure peppermint extract, to start']]),G('Chocolate inclusion',[['choc',85,'g','dark chocolate, finely chopped']])],
+ steps:custard({preChurn:'Stir {mint} peppermint extract into the cold base. Taste and adjust by the drop if needed.',churn:'Add {choc} chopped dark chocolate during the final minute, or fold it in while packing.'}),
+ notes:['Natural color is preferred — no green food coloring required.','Use food-grade peppermint extract, never aromatherapy oils.'],
+ serve:['Over a warm brownie','Sandwiched between chocolate wafers']},
+
+{id:'cookies',n:5,title:'Cookies & Cream',coll:'classics',accent:'#E9E1D6',
+ desc:'Sweet vanilla custard loaded with generous pieces of chocolate sandwich cookie.',base:'French-style custard',allergens:['Milk','Eggs','Wheat'],allergenNote:'Check cookie packaging for other allergens.',
+ groups:[G('Custard base',BASE(400,300,130,72).concat([['van',2,'tsp','vanilla extract']])),G('Mix-ins',[['cookies',120,'g','chocolate sandwich cookies']])],
+ steps:custard({mid:[{t:'Add vanilla',x:'Off the heat, stir in {van} vanilla extract.'}],age:'Meanwhile, break {cookies} chocolate sandwich cookies into bite-sized pieces and chill them separately.',churn:'Add half the cookies during the final minute.',pack:'Fold the remaining cookies in as you pack it into a chilled container.'}),
+ notes:['Chilling the cookies keeps them from turning soggy in the churn.'],
+ serve:['A cold glass of milk on the side','Blended into a milkshake']},
+
+{id:'pistachio',n:6,title:'Sicilian Pistachio',coll:'european',accent:'#C5D6AB',
+ desc:'Roasted pistachios, rich dairy, and a naturally muted green color.',base:'Nut custard',allergens:['Milk','Eggs','Pistachios'],extra:['blender'],
+ groups:[G('Custard base',BASE(340,350,145,72)),G('Pistachio',[['paste',100,'g','unsweetened pure pistachio paste'],['nuts',25,'g','roasted pistachios, chopped']])],
+ steps:custard({mid:[{t:'Blend in the pistachio',x:'While the custard is still warm, blend in {paste} pistachio paste until completely smooth.'}],age:'Chill {nuts} chopped pistachios separately.',churn:'Fold in the chopped pistachios at the end.'}),
+ notes:['Use 100% unsweetened pistachio paste — not sweetened pistachio cream.'],
+ serve:['With a shortbread biscuit','A drizzle of good olive oil and flaky salt']},
+
+{id:'hazelnut',n:7,title:'Piedmont Hazelnut',coll:'european',accent:'#B08A63',
+ desc:'Deep roasted hazelnut in the Italian gelateria tradition.',base:'Nut custard',allergens:['Milk','Eggs','Hazelnuts'],extra:['blender'],
+ groups:[G('Custard base',BASE(340,350,145,72)),G('Hazelnut',[['paste',100,'g','unsweetened roasted hazelnut paste'],['van',1,'tsp','vanilla extract']])],
+ steps:custard({mid:[{t:'Blend in the hazelnut',x:'While the custard is warm, blend in {paste} hazelnut paste until smooth, then stir in {van} vanilla extract.'}]}),
+ notes:['Premium roasted hazelnut paste creates a deep, authentic Italian-inspired flavor.'],
+ serve:['Affogato-style with espresso','Topped with toasted chopped hazelnuts']},
+
+{id:'espresso',n:8,title:'Espresso & Cream',coll:'european',accent:'#765446',
+ desc:'Freshly cracked coffee beans steeped into a silky custard.',base:'French-style custard',allergens:['Milk','Eggs'],caffeine:true,
+ groups:[G('Custard base',BASE(400,300,150,72).concat([['topup',0,'asneeded','whole milk, extra for topping up']])),G('Coffee',[['beans',45,'g','coffee beans, coarsely cracked'],['van',1,'tsp','vanilla extract']])],
+ steps:custard({infuse:{t:'Infuse the coffee',x:'Add {beans} cracked coffee beans. Take the pan off the heat, cover, and infuse for 20 minutes.',min:20,label:'Coffee infusion'},
+  afterInfuse:[{t:'Strain and top up',x:'Strain out the beans, pressing gently. Weigh the dairy and top it up to {w:700} with extra milk. Rewarm to 150–160°F.',temp:'150–160'}],
+  mid:[{t:'Add vanilla',x:'Stir in {van} vanilla extract.'}]}),
+ notes:['Use freshly roasted espresso beans. Decaffeinated beans work too.','Contains caffeine when made with regular coffee.'],
+ serve:['With a shot of espresso poured over','Alongside biscotti']},
+
+{id:'caramel',n:9,title:'Salted Caramel',coll:'european',accent:'#C58E50',
+ desc:'Deep amber caramel balanced with sea salt in a rich custard.',base:'Caramel custard',allergens:['Milk','Eggs'],extra:['deep'],
+ groups:[G('Caramel',[['csugar',120,'g','granulated sugar'],['water',30,'g','water']]),G('Custard base',STD.concat([['sugar',45,'g','granulated sugar'],['yolks',72,'g','egg yolks'],['salt',1,'g','fine sea salt']])),G('Finishing',[['van',1,'tsp','vanilla extract'],['xsalt',1.5,'g','additional sea salt, to taste (1–2 g)']])],
+ steps:custard({pre:[{t:'Warm the cream',x:'Warm {cream} heavy cream to 150–160°F and keep it nearby.',temp:'150–160'},
+   {t:'Cook the caramel',x:'In a deep saucepan, cook {csugar} sugar with {water} water until deep amber, about 340–350°F.',temp:'340–350',warn:'Hot caramel causes severe burns. Never touch or taste it.'},
+   {t:'Add the cream',x:'Remove from the heat. Very gradually stream in the warm cream while whisking — it will bubble up violently.',warn:'Keep hands and face clear of the steam.'}],
+  warmT:'Add the milk',warm:'Whisk in {milk} whole milk and {salt} fine sea salt. Rewarm gently to 150–160°F.',
+  whisk:'In a separate bowl, whisk {yolks} egg yolks with the remaining {sugar} granulated sugar.',
+  mid:[{t:'Add vanilla',x:'Stir in {van} vanilla extract.'}],age:'Before churning, taste the cold base and adjust with up to {xsalt} additional sea salt.'}),
+ notes:['The darker the caramel, the deeper the flavor — but pull it before it smokes.'],
+ serve:['A pinch of flaky salt on top','With warm apple crisp']},
+
+{id:'stracciatella',n:10,title:'Chocolate Hazelnut Stracciatella',coll:'european',accent:'#8A6247',
+ desc:'Hazelnut custard laced with delicate shards of dark chocolate.',base:'Nut custard',allergens:['Milk','Eggs','Hazelnuts','Coconut'],extra:['blender'],
+ groups:[G('Custard base',BASE(350,340,145,72).concat([['paste',80,'g','unsweetened hazelnut paste']])),G('Chocolate stracciatella',[['choc',70,'g','dark chocolate'],['oil',8,'g','coconut oil']])],
+ steps:custard({mid:[{t:'Blend in the hazelnut',x:'Blend {paste} hazelnut paste into the warm custard until smooth.'}],
+  beforeChurn:[{t:'Melt the chocolate',x:'Gently melt {choc} dark chocolate with {oil} coconut oil to 105–115°F, then let it cool to about 90–95°F while still fluid.',temp:'105–115'}],
+  churn:'During the final minute, drizzle the chocolate in a thin stream into the machine, or fold it in carefully by hand.'}),
+ notes:['A thin stream creates delicate chocolate shards.'],
+ serve:['In a waffle cone','With a few toasted hazelnuts']},
+
+{id:'cherry',n:11,title:'Black Cherry Chocolate Chunk',coll:'orchard',accent:'#8E2C48',
+ desc:'Reduced dark cherries and chunks of dark chocolate in a sweet cream base.',base:'Eggless fruit cream',allergens:['Milk'],allergenNote:'Check chocolate packaging.',eggless:true,extra:['blender'],
+ groups:[G('Ice cream base',BASE(380,230,120,0)),G('Cherry reduction',[['cherries',250,'g','dark cherries, pitted'],['csugar',35,'g','granulated sugar'],['lemon',8,'g','lemon juice']]),G('Chocolate inclusion',[['choc',60,'g','dark chocolate, chopped']])],
+ steps:[{t:'Reduce the cherries',x:'Simmer {cherries} cherries with {csugar} sugar and {lemon} lemon juice until about {w:180} remains.',timer:15,timerLabel:'Cherry reduction'},
+  {t:'Cool and chop',x:'Cool the cherries and chop them roughly.'},
+  {t:'Dissolve the sugar',x:'Warm {milk} whole milk with {sugar} granulated sugar and {salt} fine sea salt, stirring until dissolved.'},
+  {t:'Combine',x:'Let it cool, then blend with half of the cherries. Whisk in {cream} heavy cream. Keep the remaining cherries chilled.'}].concat(tail({churn:'At the end, fold in the remaining cherries and {choc} chopped dark chocolate.'})),
+ notes:[EGGLESS_NOTE],serve:['With a drizzle of dark chocolate sauce']},
+
+{id:'raspberry',n:12,title:'Raspberry Ripple',coll:'orchard',accent:'#C9607C',
+ desc:'Vanilla custard with distinct ribbons of bright raspberry.',base:'French-style custard',allergens:['Milk','Eggs'],
+ groups:[G('Vanilla custard',BASE(400,300,135,72).concat([['van',2,'tsp','vanilla extract']])),G('Raspberry ripple',[['rasp',200,'g','raspberries'],['rsugar',45,'g','granulated sugar'],['rlemon',5,'g','lemon juice']])],
+ steps:custard({pre:[{t:'Make the ripple',x:'Simmer {rasp} raspberries with {rsugar} sugar and {rlemon} lemon juice until about {w:130} remains (strain out the seeds if you like). Cool and refrigerate separately.',timer:10,timerLabel:'Raspberry reduction'}],
+  mid:[{t:'Add vanilla',x:'Stir in {van} vanilla extract.'}],pack:'In a chilled container, alternate layers of ice cream and raspberry sauce. Swirl only once or twice.'}),
+ notes:['Keep distinct ribbons — don’t mix the ripple all the way in.'],serve:['Fresh raspberries and a sprig of mint']},
+
+{id:'blueberry',n:13,title:'Blueberry Cheesecake',coll:'orchard',accent:'#929BC6',
+ desc:'Tangy cream cheese base with a blueberry swirl and graham cracker pieces.',base:'Eggless cheesecake cream',allergens:['Milk','Wheat'],eggless:true,extra:['blender'],
+ groups:[G('Cheesecake base',BASE(330,270,135,0).concat([['cc',150,'g','full-fat cream cheese, softened'],['van',1,'tsp','vanilla extract'],['lemon',15,'g','lemon juice']])),G('Blueberry swirl',[['blue',180,'g','blueberries'],['bsugar',35,'g','granulated sugar']]),G('Crunch',[['graham',45,'g','graham cracker pieces']])],
+ steps:[{t:'Make the blueberry swirl',x:'Reduce {blue} blueberries with {bsugar} sugar until about {w:125} remains. Cool separately.',timer:10,timerLabel:'Blueberry reduction'},
+  {t:'Dissolve the sugar',x:'Warm {milk} whole milk with {sugar} granulated sugar and {salt} fine sea salt until dissolved.'},
+  {t:'Blend the cheesecake base',x:'Blend the warm milk with {cc} softened cream cheese until smooth, then whisk in {cream} heavy cream.'}].concat(tail({afterCool:[{t:'Add vanilla and lemon',x:'Stir {van} vanilla extract and {lemon} lemon juice into the cold base.'}],pack:'In a chilled container, layer the ice cream with the blueberry sauce and {graham} graham cracker pieces.'})),
+ notes:['For the crispest texture, save some graham crackers to add at serving.',EGGLESS_NOTE],serve:['Extra graham crumbs on top']},
+
+{id:'lemon',n:14,title:'Lemon Cream',coll:'orchard',accent:'#F4E6A5',
+ desc:'Fresh lemon zest and juice in a bright, silky cream.',base:'Eggless citrus cream',allergens:['Milk'],eggless:true,extra:['microplane'],
+ groups:[G('Ice cream base',BASE(430,240,165,0).concat([['zest',2,'ct','lemons, zest finely grated'],['juice',65,'g','fresh lemon juice']]))],
+ steps:[{t:'Rub the zest into the sugar',x:'Finely grate the zest of {zest} lemons and rub it into {sugar} granulated sugar with your fingertips until fragrant.'},
+  {t:'Dissolve',x:'Warm {milk} whole milk with the zest-sugar and {salt} fine sea salt, stirring until dissolved.'},
+  {t:'Add the cream',x:'Remove from the heat and stir in {cream} heavy cream. Strain if you prefer a smooth base.'}].concat(tail({preChurn:'Gradually whisk {juice} fresh lemon juice into the fully chilled base, then churn immediately.'})),
+ notes:['Adding the acidic juice to the cold base reduces the chance of curdling.',EGGLESS_NOTE],serve:['With fresh blueberries','Alongside shortbread']},
+
+{id:'peach',n:15,title:'Peaches & Vanilla',coll:'orchard',accent:'#F2C3A2',
+ desc:'Ripe reduced peaches folded into a vanilla sweet cream.',base:'Eggless fruit cream',allergens:['Milk'],eggless:true,extra:['blender'],
+ groups:[G('Ice cream base',BASE(380,220,120,0).concat([['van',2,'tsp','vanilla extract']])),G('Peach reduction',[['peach',300,'g','ripe peaches, peeled and pitted'],['psugar',40,'g','granulated sugar'],['lemon',8,'g','lemon juice']]),G('Peach Melba sauce (optional)',[['rasp',250,'g','ripe raspberries',{opt:true}],['powder',150,'g','powdered sugar',{opt:true}]])],
+ steps:[{t:'Reduce the peaches',x:'Cook {peach} peaches with {psugar} sugar and {lemon} lemon juice until about {w:200} remains.',timer:15,timerLabel:'Peach reduction'},
+  {t:'Purée',x:'Cool and purée until smooth.'},
+  {t:'Dissolve the sugar',x:'Warm {milk} whole milk with {sugar} granulated sugar and {salt} fine sea salt until dissolved, then let it cool.'},
+  {t:'Combine',x:'Blend in the peach purée and {van} vanilla extract, then whisk in {cream} heavy cream.'}].concat(tail({after:[{t:'Optional Peach Melba sauce',x:'Press {rasp} raspberries through a sieve, stir in {powder} powdered sugar, and refrigerate. Spoon over the ice cream to serve.'}]})),
+ notes:[EGGLESS_NOTE],serve:['Peach Melba: with the raspberry sauce above']},
+
+{id:'pecan',n:16,title:'Brown Butter Pecan',coll:'american',accent:'#9C6B43',
+ desc:'Nutty brown butter custard with toasted pecans.',base:'French-style custard',allergens:['Milk','Eggs','Pecans'],extra:['skillet','blender'],
+ groups:[G('Custard base',BASE(350,340,140,72)),G('Brown butter',[['butter',35,'g','unsalted butter'],['van',2,'tsp','vanilla extract']]),G('Mix-ins',[['pecans',85,'g','pecans, chopped']])],
+ steps:custard({pre:[{t:'Toast the pecans',x:'Toast {pecans} chopped pecans in a dry skillet until fragrant. Cool separately.',timer:6,timerLabel:'Toasting pecans'},
+   {t:'Brown the butter',x:'Melt {butter} unsalted butter and cook, swirling, until the milk solids turn golden brown and smell nutty.',warn:'Golden, not burned — pull it the moment it smells toasty.'}],
+  mid:[{t:'Blend in the brown butter',x:'Blend the brown butter, including its golden solids, and {van} vanilla extract into the warm custard.'}],churn:'Fold in the chilled pecans at the end.'}),
+ notes:['The butter solids should be golden brown, not burned.'],serve:['With warm caramel sauce']},
+
+{id:'maple',n:17,title:'Vermont Maple Walnut',coll:'american',accent:'#B9773A',
+ desc:'Pure dark maple syrup and toasted walnuts.',base:'French-style custard',allergens:['Milk','Eggs','Walnuts'],
+ groups:[G('Custard base',BASE(400,270,60,72).concat([['maple',125,'g','pure dark maple syrup']])),G('Mix-ins',[['walnuts',80,'g','toasted walnuts']])],
+ steps:custard({warm:'Combine {cream} heavy cream, {milk} whole milk, and {maple} maple syrup in a saucepan. Warm gently to 150–160°F.',churn:'Fold in {walnuts} toasted walnuts at the end.'}),
+ notes:['Maple syrup adds both sweetness and water — don’t swap the remaining sugar for more syrup.'],serve:['A drizzle of warm maple syrup']},
+
+{id:'pbcup',n:18,title:'Peanut Butter Cup',coll:'american',accent:'#C79A5B',
+ desc:'Peanut butter custard packed with chopped peanut butter cups.',base:'Nut custard',allergens:['Milk','Eggs','Peanuts'],allergenNote:'Check candy packaging.',extra:['blender'],
+ groups:[G('Custard base',BASE(340,350,135,72).concat([['pb',100,'g','unsweetened smooth peanut butter']])),G('Mix-ins',[['cups',100,'g','peanut butter cups, chopped']])],
+ steps:custard({mid:[{t:'Blend in the peanut butter',x:'Blend {pb} peanut butter into the warm custard until smooth.'}],age:'Chill {cups} chopped peanut butter cups separately.',churn:'Fold in the peanut butter cups at the end.'}),
+ notes:[],serve:['With hot fudge']},
+
+{id:'coconut',n:19,title:'Toasted Coconut',coll:'american',accent:'#F1E8D6',
+ desc:'Golden toasted coconut in a creamy coconut-milk base.',base:'Eggless coconut cream',allergens:['Milk','Coconut'],eggless:true,extra:['skillet','blender'],
+ groups:[G('Ice cream base',[['cream',340,'g','heavy cream'],['milk',200,'g','whole milk'],['cmilk',200,'g','unsweetened full-fat coconut milk'],['sugar',150,'g','granulated sugar'],['salt',1,'g','fine sea salt'],['van',1,'tsp','vanilla extract']]),G('Toasted coconut',[['shred',55,'g','unsweetened shredded coconut']])],
+ steps:[{t:'Toast the coconut',x:'Toast {shred} shredded coconut in a dry skillet, stirring, until golden. Cool.',timer:5,timerLabel:'Toasting coconut'},
+  {t:'Dissolve the sugar',x:'Warm {milk} whole milk, {cmilk} coconut milk, {sugar} granulated sugar, and {salt} fine sea salt, stirring until dissolved.'},
+  {t:'Flavor the base',x:'Optional: blend {w:25} of the toasted coconut into the base. Whisk in {cream} heavy cream and {van} vanilla extract.'}].concat(tail({churn:'Fold in the remaining toasted coconut.'})),
+ notes:['Use canned full-fat coconut milk, not a thin coconut beverage.',EGGLESS_NOTE],serve:['With grilled pineapple']},
+
+{id:'lavender',n:20,title:'Honey Lavender',coll:'specialties',accent:'#D8C9E7',
+ desc:'A delicate lavender infusion sweetened with floral honey.',base:'French-style custard',allergens:['Milk','Eggs'],
+ groups:[G('Custard base',BASE(400,300,90,72)),G('Flavoring',[['honey',75,'g','mild floral honey'],['lav',1,'tsp','dried culinary lavender']])],
+ steps:custard({warm:'Combine {cream} heavy cream, {milk} whole milk, and {lav} dried lavender. Heat to 150–160°F.',
+  infuse:{t:'Steep the lavender',x:'Remove from the heat and steep 5–10 minutes. Taste early — a subtle infusion is best.',min:8,label:'Lavender infusion'},
+  afterInfuse:[{t:'Strain and rewarm',x:'Strain out the lavender and rewarm the dairy to 150–160°F.',temp:'150–160'}],
+  mid:[{t:'Add the honey',x:'Off the heat, stir in {honey} honey.'}]}),
+ notes:['Use food-grade culinary lavender only.','A subtle infusion is preferred.'],serve:['With lemon shortbread','Fresh berries']},
+
+{id:'orange',n:21,title:'Orange & Vanilla Bean',coll:'specialties',accent:'#F6C28B',designation:'2026 Founding Edition exclusive',
+ desc:'A sophisticated, nostalgic orange creamsicle.',base:'French-style custard',allergens:['Milk','Eggs'],extra:['microplane'],
+ groups:[G('Custard base',BASE(400,300,145,72)),G('Flavoring',[['zest',2,'ct','oranges, zest finely grated'],['bean',1,'ct','Madagascar vanilla bean'],['oext',0.25,'tsp','pure orange extract',{opt:true}]])],
+ steps:custard({warm:'Combine {cream} heavy cream, {milk} whole milk, the finely grated zest of {zest} oranges, and the seeds and pod of the vanilla bean ({bean}). Heat to 150–160°F.',
+  infuse:{t:'Steep',x:'Cover and steep off the heat for about 15 minutes.',min:15,label:'Orange infusion'},
+  afterInfuse:[{t:'Rewarm',x:'Rewarm gently to 150–160°F.',temp:'150–160'}],
+  strain:'Strain out the zest and vanilla pod.',preChurn:'Taste the cold base and add up to {oext} orange extract if you like.'}),
+ notes:['Use only the colored zest — avoid the bitter white pith.','This flavor should evoke a sophisticated orange creamsicle.'],serve:['Over a slice of pound cake']},
+
+{id:'banana',n:22,title:'Bourbon Banana Brûlée',coll:'reserve',accent:'#D9A441',status:'experimental',alcohol:true,
+ desc:'Caramelized banana custard with bourbon and a crisp brûlée finish.',base:'French-style custard',allergens:['Milk','Eggs'],extra:['skillet','blender','sheet'],
+ groups:[G('Custard base',[['cream',350,'g','heavy cream'],['milk',250,'g','whole milk'],['mpow',20,'g','milk powder'],['sugar',65,'g','granulated sugar'],['yolks',75,'g','egg yolks'],['salt',1.5,'g','fine salt']]),
+  G('Caramelized banana',[['banana',200,'g','ripe bananas'],['bsugar',35,'g','brown sugar'],['butter',15,'g','butter'],['vanp',5,'g','vanilla paste']]),
+  G('Finishing',[['bourbon',25,'g','bourbon']]),G('Brûlée topping',[['tsugar',40,'g','granulated sugar']])],
+ steps:custard({pre:[{t:'Caramelize the bananas',x:'Cook {banana} sliced bananas with {butter} butter and {bsugar} brown sugar until caramelized. Purée and set aside.'}],
+  warm:'Whisk {mpow} milk powder into {cream} heavy cream and {milk} whole milk. Warm gently to 150–160°F.',
+  strain:'Strain the custard, then blend in the banana purée and {vanp} vanilla paste.',
+  afterCool:[{t:'Add the bourbon',x:'Stir in {bourbon} bourbon, away from any heat.'}],
+  after:[{t:'Make the brûlée shards',x:'On a heatproof surface well away from the bourbon, melt {tsugar} sugar to amber, pour it thinly onto parchment, cool, and break into shards. Add at serving.',warn:'Never use a torch on or near ice cream containing spirits.'}]}),
+ notes:['Alcohol stays in the finished ice cream — freezing does not remove it.','Store the shards airtight so they stay crisp.'],serve:['Shards scattered over each scoop at the table']},
+
+{id:'gilded',n:23,title:'The Gilded Oak',coll:'reserve',accent:'#A8743A',status:'concept',alcohol:true,
+ desc:'An Old Fashioned–inspired artisan ice cream celebrating the warmth of bourbon, orange, cherry, and oak.',allergens:['Milk','Eggs'],
+ components:['Rich vanilla custard','Woodford Reserve bourbon','Luxardo cherries','Luxardo cherry syrup','Orange zest','Orange extract','Angostura bitters','Demerara sugar'],
+ conceptNote:'The complete original measurements weren’t recoverable, so this one is yours to formulate in the Laboratory.'},
+
+{id:'keylime',n:24,title:'Divine Key Lime',coll:'reserve',accent:'#CFE3A6',status:'experimental',alcohol:true,
+ desc:'A sophisticated Key lime pie–inspired custard with tequila and graham crumble.',base:'French-style custard',allergens:['Milk','Eggs','Wheat'],extra:['sheet','microplane'],
+ groups:[G('Custard base',[['cream',350,'g','heavy cream'],['milk',260,'g','whole milk'],['sugar',120,'g','granulated sugar'],['yolks',75,'g','egg yolks'],['mpow',25,'g','milk powder'],['salt',1,'g','fine salt']]),
+  G('Key lime',[['juice',55,'g','Key lime juice'],['zest',4,'g','lime zest'],['van',2,'g','vanilla extract'],['teq',20,'g','tequila']]),
+  G('Graham crumble',[['graham',70,'g','graham crackers, crushed'],['cbutter',25,'g','butter, melted'],['cbsugar',10,'g','brown sugar'],['csalt',0.5,'g','fine salt']])],
+ steps:custard({pre:[{t:'Bake the crumble',x:'Combine {graham} graham crackers, {cbutter} melted butter, {cbsugar} brown sugar, and {csalt} salt. Bake at 325°F until toasted. Cool completely.',temp:'325',timer:10,timerLabel:'Crumble baking'}],
+  warm:'Whisk {mpow} milk powder and {zest} lime zest into {cream} heavy cream and {milk} whole milk. Warm gently to 150–160°F.',
+  afterCool:[{t:'Add lime and tequila',x:'Gradually whisk in {juice} Key lime juice and {van} vanilla. Stir in {teq} tequila, away from any heat.'}],
+  pack:'Layer with graham crumble in a chilled container, or save the crumble for serving.'}),
+ notes:['Alcohol stays in the finished ice cream — freezing does not remove it.'],serve:['Crumble and a thin lime wheel on top']},
+
+{id:'scarlet',n:25,title:'Scarlet',alt:['Strawberry Daiquiri'],coll:'reserve',accent:'#D2384F',status:'experimental',alcohol:true,
+ desc:'A strawberry daiquiri–inspired ice cream with concentrated strawberries, bright lime, creamy custard, and white rum.',base:'French-style custard',allergens:['Milk','Eggs'],extra:['blender','microplane'],
+ groups:[G('Strawberry',[['berries',350,'g','strawberries'],['fsugar',35,'g','granulated sugar']]),
+  G('Custard base',[['cream',260,'g','heavy cream'],['milk',230,'g','whole milk'],['sugar',85,'g','granulated sugar'],['dext',35,'g','dextrose'],['mpow',25,'g','milk powder'],['yolks',40,'g','egg yolks'],['salt',1,'g','fine salt']]),
+  G('Finishing',[['rum',45,'mL','white rum'],['ljuice',15,'g','lime juice'],['lzest',1,'tsp','lime zest']])],
+ steps:custard({pre:[{t:'Macerate the strawberries',x:'Toss {berries} strawberries with {fsugar} sugar and let them sit until juicy.',timer:30,timerLabel:'Macerating'},
+   {t:'Reduce the strawberries',x:'Simmer the fruit on its own until about {w:280} remains. Purée, sieve, and cool to 40°F or below.',temp:'≤40'}],
+  warm:'Whisk {mpow} milk powder into {cream} heavy cream and {milk} whole milk. Warm gently to 150–160°F.',
+  whisk:'In a separate bowl, whisk {yolks} egg yolks with {sugar} granulated sugar, {dext} dextrose, and {salt} salt.',
+  afterCool:[{t:'Finish the base',x:'Blend in the chilled strawberry purée, {ljuice} lime juice, and {lzest} lime zest. Stir in {rum} white rum, away from any heat.'}],
+  ageText:'Cover and refrigerate for 6–12 hours.',ageMin:360}),
+ notes:['Alcohol stays in the finished ice cream — freezing does not remove it.','Formerly developed under another working name; Scarlet is its official title.'],serve:['In a chilled coupe with a lime twist']},
+
+{id:'gingerbread',n:26,title:'Christmas Gingerbread',coll:'seasonal',accent:'#A86B3C',status:'seasonal',
+ desc:'A warm, nostalgic Christmas ice cream inspired by traditional gingerbread.',base:'Spiced custard',allergens:['Milk','Eggs'],
+ groups:[G('Custard base',[['cream',400,'g','heavy cream'],['milk',300,'g','whole milk'],['sugar',120,'g','granulated sugar'],['yolks',72,'g','egg yolks'],['salt',1,'g','fine sea salt']]),
+  G('Gingerbread spice',[['ginger',3,'g','ground ginger'],['cinn',2,'g','ground cinnamon'],['cloves',0.3,'g','ground cloves'],['molasses',35,'g','unsulfured molasses'],['van',5,'g','vanilla extract']])],
+ steps:custard({warm:'Combine {cream} heavy cream, {milk} whole milk, {ginger} ground ginger, {cinn} cinnamon, and {cloves} ground cloves. Warm gently to 150–160°F.',
+  mid:[{t:'Add molasses and vanilla',x:'Stir in {molasses} molasses and {van} vanilla extract.'}]}),
+ notes:['Deliberately made without nutmeg.','Christmas morning in a scoop — the flavor this whole creamery was born around.'],serve:['Between two gingersnaps','With a mug of hot cocoa']},
+
+{id:'polynesian',n:null,title:'Polynesian Reserve',coll:'reserve',accent:'#E8A86A',status:'concept',alcohol:true,
+ desc:'Inspired by the Mai Tai and sophisticated tropical flavors.',allergens:['Milk','Almonds'],
+ components:['Aged dark rum','Orgeat','Curaçao','Lime','Toasted almonds','Citrus curd'],
+ conceptNote:'A development concept. Contains alcohol and almonds — note both when you formulate it.'},
+
+{id:'midnight',n:null,title:'Midnight Mint',coll:'reserve',accent:'#2F5446',status:'concept',
+ desc:'A premium interpretation of Mint Chocolate Chip — a rich mint base paired with exceptional dark chocolate.',allergens:['Milk'],
+ components:['Premium dairy','Authentic mint flavor','High-quality dark chocolate','A delicate chocolate ribbon or shard texture'],
+ conceptNote:'A creative development opportunity. No alcohol required.'}
+];
+
+const COLLECTIONS={
+ classics:{name:'The Classics',blurb:'Timeless flavors, made the right way.'},
+ european:{name:'From the European Creamery',blurb:'Inspired by the gelaterias of Italy and the pâtisseries of France.'},
+ orchard:{name:'The Fruit Orchard',blurb:'Ripe fruit, concentrated and kept bright.'},
+ american:{name:'American Favorites',blurb:'Nostalgic, generous, and deeply comforting.'},
+ specialties:{name:'Creamery Specialties',blurb:'Delicate infusions and Founding Edition exclusives.'},
+ reserve:{name:'Signature Reserve',blurb:'Sophisticated flavors. Unforgettable indulgence.'},
+ seasonal:{name:'Seasonal Collection',blurb:'For the most wonderful time of the year.'}
+};
+const STATUS={founding:'Founding formulation',experimental:'Experimental formulation',concept:'Development concept',seasonal:'Seasonal experimental formulation',personal:'Personal recipe',draft:'Draft',ready:'Ready to make'};
+const EQUIP={base:['Ice cream maker','Digital kitchen scale','Instant-read thermometer','Medium saucepan','Whisk','Silicone spatula','Mixing bowls','Fine-mesh sieve','Ice-water bath','Freezer-safe container'],
+ blender:'Immersion or countertop blender',deep:'Deep heavy saucepan',skillet:'Skillet',microplane:'Microplane or fine grater',sheet:'Baking sheet and parchment',knife:'Small sharp knife'};
+
+</script>
+<script>
+{
+/* ============ utilities ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>(p||'')+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+const pad2=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})};
+const EMBED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const STANDALONE=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
+
+const P='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const ic=d=>P+d+'</svg>';
+const I={
+ scoop:ic('<path d="M7 11a5 5 0 0 1 10 0"/><path d="M6 11h12l-6 10z"/>'),
+ star:ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+ starF:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ gem:ic('<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 18 3-18"/>'),
+ book:ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/>'),
+ search:ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+ bag:ic('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),
+ more:ic('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),
+ back:ic('<path d="m15 5-7 7 7 7"/>'),
+ heart:ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+ heartF:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+ close:ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+ timer:ic('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'),
+ plus:ic('<path d="M12 5v14M5 12h14"/>'),
+ up:ic('<path d="m6 15 6-6 6 6"/>'),down:ic('<path d="m6 9 6 6 6-6"/>'),
+ trash:ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+ check:ic('<path d="m5 12 5 5 9-10"/>'),
+ share:ic('<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/>'),
+ print:ic('<path d="M7 9V3h10v6M7 17H4v-8h16v8h-3"/><path d="M7 14h10v7H7z"/>'),
+ copy:ic('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>'),
+ edit:ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+ play:ic('<path d="M7 4v16l13-8z"/>'),pause:ic('<path d="M8 4v16M16 4v16"/>'),reset:ic('<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>'),
+ sun:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>'),
+ flask:ic('<path d="M9 3h6M10 3v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3"/><path d="M7 15h10"/>'),
+ cert:ic('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 9h8M8 12h5"/><path d="M15 17l-1 4 2.5-1.5L19 21l-1-4"/>'),
+ letter:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+ info:ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
+ save:ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/>'),
+ phone:ic('<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'),
+ cam:ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+ therm:ic('<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>'),
+ warn:ic('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>')
+};
+
+/* ============ persistence (IndexedDB + localStorage mirror) ============ */
+const KEY='churned.state.v1';
+const DEF=()=>({v:1,onb:false,fav:[],recent:[],custom:{},batches:[],checks:{},scale:{},shop:{items:[],checked:{},srcs:{}},session:null,timers:[],tested:[],prefs:{c:true,tip:false,notif:false},founding:null});
+let S=DEF(), mem=false;
+const idb={db:null,
+ open(){return new Promise((res,rej)=>{try{const r=indexedDB.open('churned',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ get(k){return new Promise((res,rej)=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})},
+ set(k,v){return new Promise((res,rej)=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}};
+function migrate(o){const d=DEF();if(!o||typeof o!=='object')return d;const m=Object.assign(d,o);m.shop=Object.assign(DEF().shop,o.shop||{});m.prefs=Object.assign(DEF().prefs,o.prefs||{});m.v=1;return m}
+async function load(){
+ let a=null,b=null;
+ try{await idb.open();a=await idb.get('state')}catch(e){}
+ try{const t=localStorage.getItem(KEY);if(t)b=JSON.parse(t)}catch(e){}
+ const pick=(a&&b)?((a.savedAt||0)>=(b.savedAt||0)?a:b):(a||b);
+ if(!idb.db&&!b){try{localStorage.setItem('churned.probe','1')}catch(e){mem=true}}
+ S=migrate(pick);
+}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
+function flush(){clearTimeout(saveT);S.savedAt=Date.now();
+ if(idb.db)idb.set('state',S).catch(()=>{});
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ /* photos may exceed quota; IndexedDB keeps the full copy */ }}
+addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+addEventListener('pagehide',flush);
+
+/* ============ recipe helpers ============ */
+const ALL=()=>RECIPES.concat(Object.values(S.custom));
+const R=id=>RECIPES.find(r=>r.id===id)||S.custom[id];
+const isCustom=r=>!!(r&&S.custom[r.id]);
+const statusOf=r=>r.status||'founding';
+const ingList=r=>(r.groups||[]).flatMap(g=>g.items.map(i=>Object.assign({group:g.name},i)));
+const FR={0.125:'⅛',0.25:'¼',0.333:'⅓',0.5:'½',0.667:'⅔',0.75:'¾',0.875:'⅞'};
+function frac(v){v=+v;if(!isFinite(v))return '';let w=Math.floor(v),r=v-w,best=0,bd=r;
+ for(const k of [0,0.125,0.25,0.333,0.5,0.667,0.75,0.875,1]){const d=Math.abs(r-k);if(d<bd-1e-9){bd=d;best=k}}
+ if(best===1){w++;best=0}const f=best?FR[best]:'';return (w?w:'')+(w&&f?' ':'')+(f||(!w?'0':''))}
+function num(v){v=+v;if(v>=10)return Math.round(v).toLocaleString();const r=Math.round(v*10)/10;return String(r)}
+function fmtAmt(a,u){a=+a;
+ if(u==='asneeded')return 'as needed'; if(u==='taste')return 'to taste';
+ if(u==='g')return num(a)+' g'; if(u==='mL'||u==='ml')return num(a)+' mL';
+ if(u==='tsp'||u==='tbsp'||u==='pinch')return frac(a)+' '+u+(u==='pinch'&&a>1.2?'es':'');
+ if(u==='ct')return frac(a);
+ if(!a&&a!==0)return esc(u);
+ return (a<10?frac(a):num(a))+(u?' '+u:'');}
+function tC(f){return Math.round((f-32)*5/9)}
+function fmtTemp(t,withC=true){if(!t)return '';t=String(t);
+ const c=withC&&S.prefs.c;const m=t.match(/(≤)?\s*(-?\d+)(?:\s*[–-]\s*(-?\d+))?/);if(!m)return esc(t);
+ const a=+m[2],b=m[3]?+m[3]:null;
+ if(m[1])return `${a}°F ${a<=10?'or colder':'or below'}`+(c?` · ${tC(a)<0?'−'+Math.abs(tC(a)):tC(a)}°C`:'');
+ return `${a}${b!=null?'–'+b:''}°F`+(c?` · ${tC(a)}${b!=null?'–'+tC(b):''}°C`:'');}
+const factor=id=>S.scale[id]||1;
+function fill(text,r,f){const ings=ingList(r);
+ return esc(text).replace(/\{w:([\d.]+)\}/g,(m,n)=>`<b class="amt">${fmtAmt(n*f,'g')}</b>`)
+  .replace(/\{([^{}]+)\}/g,(m,k)=>{const kk=k.trim().toLowerCase();const i=ings.find(x=>x.id===k)||ings.find(x=>(x.name||'').toLowerCase()===kk);return i?`<b class="amt">${fmtAmt(i.amt*f,i.unit)}</b>`:m});}
+const plain=html=>html.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+function yieldTxt(r,f){if(r.yieldText&&isCustom(r))return f===1?r.yieldText:r.yieldText+' × '+frac(f);
+ return f===0.5?'≈ 1 pint':f===1?'≈ 1 quart':f===2?'≈ 2 quarts':'≈ '+frac(f)+' qt'}
+const NUTS=['Pistachios','Hazelnuts','Pecans','Walnuts','Peanuts','Almonds'];
+function collName(r){return isCustom(r)?(r.collLabel||'My Creations'):COLLECTIONS[r.coll]?.name||''}
+function equipFor(r){const e=[...EQUIP.base];(r.extra||[]).forEach(k=>{if(EQUIP[k]&&!e.includes(EQUIP[k]))e.splice(5,0,EQUIP[k])});return e}
+
+/* ============ shopping categories ============ */
+function catOf(n){n=n.toLowerCase();
+ const T=[['Eggs',/yolk|egg/],['Dairy',/cream cheese|cream|milk powder|whole milk|butter|milk\b/],['Specialty ingredients',/bourbon|rum|tequila|dextrose|coconut milk|coffee|orgeat|curaçao|bitters|luxardo/],
+ ['Mix-ins',/cookie|peanut butter cup|graham/],['Chocolate',/chocolate|cocoa|couverture/],['Nuts and seeds',/pistachio|hazelnut|pecan|walnut|peanut|almond|coconut/],
+ ['Fruit',/strawberr|raspberr|blueberr|cherr|peach|lemon|lime|orange|banana/],['Extracts and flavorings',/extract|vanilla|peppermint|lavender|ginger|cinnamon|clove|paste/],['Baking ingredients',/sugar|salt|molasses|honey|maple|syrup|water/]];
+ for(const [c,re] of T)if(re.test(n))return c;return 'Other'}
+const CATS=['Dairy','Eggs','Fruit','Baking ingredients','Chocolate','Nuts and seeds','Extracts and flavorings','Mix-ins','Specialty ingredients','Other'];
+const shopKey=(name,unit)=>name.toLowerCase().replace(/\s*\(.*?\)\s*/g,' ').replace(/,\s*(to start|to taste|chopped|finely chopped|softened|melted|crushed).*$/,'').replace(/\s+/g,' ').trim()+'|'+unit;
+function addToShop(rid,f,onlyUnchecked){const r=R(rid);if(!r)return 0;const ch=S.checks[rid]||{};
+ S.shop.items=S.shop.items.filter(i=>i.src!==rid);let n=0;
+ ingList(r).forEach(i=>{if(i.unit==='asneeded'||i.unit==='taste'||!(+i.amt))return;if(onlyUnchecked&&ch[i.id])return;
+  S.shop.items.push({id:uid('s'),src:rid,name:i.name,amt:i.amt*f,unit:i.unit,cat:catOf(i.name),key:shopKey(i.name,i.unit)});n++});
+ S.shop.srcs[rid]={f,only:!!onlyUnchecked};save();return n}
+function mergedShop(){const m=new Map();S.shop.items.forEach(i=>{const k=i.key;if(!m.has(k))m.set(k,{key:k,name:i.name,unit:i.unit,amt:0,cat:i.cat,srcs:[],custom:i.src==null});const e=m.get(k);e.amt+=(+i.amt||0);if(i.src)e.srcs.push(i.src)});return [...m.values()]}
+
+/* ============ timers ============ */
+const now=()=>Date.now();
+function tLeft(t){return t.state==='run'?Math.max(0,t.end-now()):t.state==='pause'?t.left:0}
+function fmtT(ms){const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad2(m)}:${pad2(x)}`:`${m}:${pad2(x)}`}
+function addTimer(label,min){const d=Math.round(min*60000);const t={id:uid('t'),label,dur:d,end:now()+d,state:'run'};S.timers.push(t);save();renderDock();toast(`Timer started · ${fmtT(d)}`);return t}
+function tAct(id,a){const t=S.timers.find(x=>x.id===id);if(!t)return;
+ if(a==='pause'&&t.state==='run'){t.left=tLeft(t);t.state='pause'}
+ else if(a==='resume'&&t.state==='pause'){t.end=now()+t.left;t.state='run'}
+ else if(a==='reset'){t.end=now()+t.dur;t.state='pause';t.left=t.dur}
+ else if(a==='plus'){if(t.state==='run')t.end+=300000;else{t.left=(t.left||0)+300000;if(t.state==='done'){t.state='pause'}}}
+ else if(a==='minus'){if(t.state==='run')t.end=Math.max(now()+1000,t.end-300000);else if(t.state==='pause')t.left=Math.max(1000,t.left-300000)}
+ else if(a==='del'){S.timers=S.timers.filter(x=>x.id!==id)}
+ save();renderDock();refreshTimersUI()}
+function tick(){let ch=false;S.timers.forEach(t=>{if(t.state==='run'&&t.end<=now()){t.state='done';ch=true;
+  toast(`⏱ ${t.label} — time’s up`,6000);
+  try{if(S.prefs.notif&&'Notification' in window&&Notification.permission==='granted')new Notification('Churned',{body:t.label+' — time’s up',tag:t.id})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}});
+ if(ch){save();renderDock();refreshTimersUI()}
+ $$('[data-tm]').forEach(el=>{const t=S.timers.find(x=>x.id===el.dataset.tm);if(t)el.textContent=t.state==='done'?'Done':fmtT(tLeft(t))})}
+function renderDock(){let d=$('#tdock');if(!d){d=document.createElement('div');d.id='tdock';d.className='tdock noprint';document.body.appendChild(d)}
+ d.classList.toggle('incook',!!$('.cook'));
+ d.innerHTML=S.timers.map(t=>`<button class="tpill ${t.state==='done'?'done':''}" data-act="timers" aria-label="Timer ${esc(t.label)}">${I.timer}<span class="tm" data-tm="${t.id}">${t.state==='done'?'Done':fmtT(tLeft(t))}</span><small>${esc(t.label)}${t.state==='pause'?' · paused':''}</small></button>`).join('')}
+function timerRows(){if(!S.timers.length)return '<p class="muted">No timers running.</p>';
+ return S.timers.map(t=>`<div class="timer ${t.state==='done'?'done':''}"><span class="tm" data-tm="${t.id}">${t.state==='done'?'Done':fmtT(tLeft(t))}</span><span class="tl">${esc(t.label)}${t.state==='pause'?'<br><span class="muted small">Paused</span>':''}</span>
+ ${t.state==='run'?`<button class="ib" data-act="t" data-a="pause" data-id="${t.id}" aria-label="Pause">${I.pause}</button>`:t.state==='pause'?`<button class="ib" data-act="t" data-a="resume" data-id="${t.id}" aria-label="Resume">${I.play}</button>`:''}
+ <button class="ib" data-act="t" data-a="reset" data-id="${t.id}" aria-label="Reset">${I.reset}</button><button class="ib" data-act="t" data-a="del" data-id="${t.id}" aria-label="Remove">${I.close}</button></div>
+ <div class="row" style="margin:-4px 0 8px;justify-content:flex-end"><button class="btn sm soft" data-act="t" data-a="minus" data-id="${t.id}">− 5 min</button><button class="btn sm soft" data-act="t" data-a="plus" data-id="${t.id}">+ 5 min</button></div>`).join('')}
+function refreshTimersUI(){const b=$('#timerlist');if(b)b.innerHTML=timerRows()}
+
+/* ============ UI primitives ============ */
+function toast(msg,ms=2400){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
+let lastFocus=null;
+function sheet(html,opts={}){closeSheet();lastFocus=document.activeElement;const s=document.createElement('div');s.className='scrim';s.id='scrim';
+ s.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(opts.label||'Dialog')}" tabindex="-1"><div class="grab"></div>${html}</div>`;
+ s.addEventListener('click',e=>{if(e.target===s&&!opts.sticky)closeSheet()});document.body.appendChild(s);const sh=$('.sheet',s);setTimeout(()=>(sh.querySelector('[autofocus]')||sh).focus(),30);return sh}
+function closeSheet(){const s=$('#scrim');if(s){s.remove();if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}}
+function ask({title,body='',ok='OK',cancel='Cancel',danger=false,typed=null}){return new Promise(res=>{
+ const sh=sheet(`<h2>${esc(title)}</h2><div class="muted">${body}</div>${typed?`<label class="fld"><span>Type ${esc(typed)} to confirm</span><input class="in" id="typed" autocomplete="off"></label>`:''}
+ <div class="row" style="margin-top:18px"><button class="btn ${danger?'':''}" id="okb" style="${danger?'background:#9E2F45':''}">${esc(ok)}</button>${cancel?`<button class="btn sec" id="cb">${esc(cancel)}</button>`:''}</div>`,{sticky:true,label:title});
+ $('#okb',sh).onclick=()=>{if(typed&&($('#typed',sh).value.trim().toUpperCase()!==typed.toUpperCase())){toast('Type '+typed+' to confirm');return}closeSheet();res(true)};
+ const c=$('#cb',sh);if(c)c.onclick=()=>{closeSheet();res(false)}})}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied');return true}catch(e){
+ const sh=sheet(`<h2>Copy</h2><p class="muted">Press and hold inside the box, then choose Copy.</p><textarea class="in" style="min-height:240px" readonly>${esc(t)}</textarea><button class="btn wide" style="margin-top:12px" data-act="close">Done</button>`);const ta=$('textarea',sh);ta.focus();ta.select();return false}}
+async function shareText(title,text){try{if(navigator.share){await navigator.share({title,text});return}}catch(e){if(e&&e.name==='AbortError')return}copyText(text)}
+function stars(v,name,sm){return `<div class="stars ${sm?'sm':''}" role="radiogroup" aria-label="${esc(name)}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===v}" aria-pressed="${n<=v}" data-act="star" data-f="${name}" data-v="${n}" aria-label="${n} star${n>1?'s':''}">${I.starF}</button>`).join('')}</div>`}
+const starsRO=v=>v?`<span class="stars-ro" aria-label="${v} of 5 stars">${'★'.repeat(v)}<span style="opacity:.3">${'★'.repeat(5-v)}</span></span>`:'';
+async function readPhoto(file,max=1000){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};img.onerror=rej;img.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+const safeImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+
+/* ============ chrome ============ */
+const TABS=[['home','Originals',I.scoop],['classics','Classics',I.star],['reserve','Reserve',I.gem],['mine','My Recipes',I.book]];
+function nav(cur){return `<nav class="nav noprint" aria-label="Main"><div class="in">${TABS.map(([h,l,i])=>`<a href="#${h}" ${cur===h?'aria-current="page"':''}><span class="dot">${i}</span>${l}</a>`).join('')}</div></nav>`}
+function topbar({back,title,blue,brand}={}){const n=mergedShop().filter(i=>!S.shop.checked[i.key]).length;
+ return `<header class="top noprint ${blue?'blue':''}"><div class="topin">${back?`<button class="ib" data-act="back" aria-label="Back">${I.back}</button>`:''}
+ <div class="grow">${brand?'<span class="mark" style="font-size:26px">Churned.</span>':title?`<strong style="font-size:16px;font-family:var(--fh);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</strong>`:''}</div>
+ <a class="ib" href="#search" aria-label="Search">${I.search}</a><button class="ib" data-act="timers" aria-label="Timers">${I.timer}${S.timers.length?`<span class="badge">${S.timers.length}</span>`:''}</button>
+ <a class="ib" href="#shop" aria-label="Shopping list">${I.bag}${n?`<span class="badge">${n}</span>`:''}</a><button class="ib" data-act="menu" aria-label="More">${I.more}</button></div></header>`}
+const TAG={vanilla:'Real Madagascar vanilla',chocolate:'Deep & velvety',strawberry:'Bright & rosy',mint:'Cool peppermint',cookies:'Loaded with cookies',pistachio:'Roasted pistachio',hazelnut:'Toasted hazelnut',espresso:'Fresh-cracked coffee',caramel:'Caramel & sea salt',stracciatella:'Chocolate shards',
+ cherry:'Cherries & chocolate',raspberry:'Raspberry ribbons',blueberry:'Cheesecake & berries',lemon:'Fresh & bright',peach:'Ripe summer peaches',pecan:'Toasted pecans',maple:'Maple & walnut',pbcup:'Peanut butter cups',coconut:'Golden & toasted',lavender:'Floral & delicate',orange:'A grown-up creamsicle',
+ banana:'Bourbon & brûlée',gilded:'An Old Fashioned',keylime:'Key lime pie',scarlet:'Strawberry daiquiri',gingerbread:'Christmas in a scoop',polynesian:'A Mai Tai, reimagined',midnight:'Mint, after dark'};
+function lum(h){h=(h||'#B9D9EC').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255}
+function card(r){const f=S.fav.includes(r.id),ded=isCustom(r),acc=r.accent||'#B9D9EC',dark=lum(acc)<0.55;
+ const label=r.status==='concept'?'In development':ded&&r.status==='draft'?'Draft':'';
+ const mark=r.n?pad2(r.n):(r.title||'?').trim().charAt(0).toUpperCase();
+ return `<a class="card" href="#r-${esc(r.id)}"><span class="sw" style="background:${esc(acc)};color:${dark?'rgba(255,248,235,.92)':'rgba(73,49,38,.78)'}" aria-hidden="true">${esc(mark)}</span><span class="body"><h3>${esc(r.title)}</h3><p>${esc(TAG[r.id]||r.desc||r.inspiration||'')}</p>${label||r.alcohol?`<span class="tag">${[label,r.alcohol?'21+':''].filter(Boolean).join(' · ')}</span>`:''}</span>
+ <button class="fav" data-act="fav" data-id="${esc(r.id)}" aria-pressed="${f}" aria-label="${f?'Remove from':'Add to'} favorites">${f?I.heartF:I.heart}</button></a>`}
+
+/* ============ views ============ */
+const V={};
+V.home=()=>{
+ const done=S.batches.filter(b=>b.status!=='planned'&&b.status!=='progress');
+ const ses=S.session&&R(S.session.rid);
+ const m=new Date().getMonth();const feat=done.length?(m===11||m===10?R('gingerbread'):RECIPES[(Math.floor(Date.now()/6048e5))%21]):null;
+ const recent=S.recent.map(R).filter(Boolean).slice(0,6);
+ const latest=Object.values(S.custom).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+ const order=['classics','european','orchard','american','specialties','seasonal'];
+ const tip=!S.prefs.tip&&!STANDALONE&&!EMBED&&/iphone|ipad|ipod/i.test(navigator.userAgent);
+ return {top:topbar({blue:true}),html:`
+ <section class="hero"><div class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><h1 class="mark" style="font-size:clamp(64px,19vw,110px)">Churned.</h1><span class="est" style="margin-bottom:12px">EST. 2026</span></div>
+  <p class="h-coll" style="margin:14px 0 6px">Something sweet starts here.</p>
+  <p class="lead" style="margin:0">Discover extraordinary flavors, create your own recipes, and make every scoop yours.</p>
+  ${ses?`<a class="feature" href="#cook-${esc(ses.id)}"><div class="scoop" style="background:${esc(ses.accent)}"></div><span class="eyebrow">Continue your batch</span><h2 class="h-coll" style="margin:6px 0">${esc(ses.title)}</h2><p class="muted" style="margin:0 0 14px">Step ${S.session.i+1} of ${cookSteps(ses).length} · ${factorLabel(S.session.f)}</p><span class="btn sm">Resume</span></a>`:''}
+  ${!done.length?`<a class="feature" href="#r-vanilla"><div class="scoop"></div><span class="eyebrow">The Inaugural Batch · No. 001</span><h2 class="h-coll" style="margin:6px 0 4px">Madagascar Vanilla Bean</h2><p class="muted" style="max-width:30ch;margin:0 0 14px">Every great creamery begins with a single scoop. Start with the benchmark.</p><span class="btn sm">Make your first batch</span></a>`
+   :feat?`<a class="feature" href="#r-${feat.id}"><div class="scoop" style="background:${feat.accent}"></div><span class="eyebrow">${feat.coll==='seasonal'?'Seasonal selection':'Featured flavor'}</span><h2 class="h-coll" style="margin:6px 0 4px">${esc(feat.title)}</h2><p class="muted" style="max-width:32ch;margin:0">${esc(feat.desc)}</p></a>`:''}
+ </div></section>
+ <div class="wrap">
+  ${tip?`<div class="panel" style="margin-top:18px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><strong>Put Churned on your Home Screen</strong><button class="ib" data-act="tipoff" aria-label="Dismiss">${I.close}</button></div><p class="muted small" style="margin:4px 0 0">In Safari, tap Share, then <b>Add to Home Screen</b>.</p></div>`:''}
+  ${recent.length?`<h2 class="h-sec">Recently viewed</h2><div class="tabs">${recent.map(r=>`<a href="#r-${esc(r.id)}"><span style="width:10px;height:10px;border-radius:5px;background:${esc(r.accent)};margin-right:8px"></span>${esc(r.title)}</a>`).join('')}</div>`:''}
+  ${latest?`<h2 class="h-sec">Your latest creation</h2><div class="grid">${card(latest)}</div>`:''}
+  <div class="tabs" style="margin-top:26px" role="navigation" aria-label="Jump to collection">${order.map(c=>`<button data-act="jump" data-c="${c}">${COLLECTIONS[c].name}</button>`).join('')}<a href="#reserve">Signature Reserve</a></div>
+  ${order.map(c=>`<div class="collhead" id="c-${c}"><div><h2 class="h-coll">${COLLECTIONS[c].name}</h2><p class="muted" style="margin:4px 0 0">${COLLECTIONS[c].blurb}</p></div></div><div class="grid">${RECIPES.filter(r=>r.coll===c).map(card).join('')}</div>`).join('')}
+  <a class="feature" href="#reserve" style="background:var(--deep);color:#F6ECDD;margin:38px 0 10px"><span class="eyebrow" style="color:var(--caramel)">Signature Reserve</span><h2 class="h-coll" style="margin:6px 0 4px;color:#F6ECDD">Sophisticated flavors. Unforgettable indulgence.</h2><p style="color:#CDB89E;margin:0">Explore boldly. Refine thoughtfully.</p></a>
+ </div>`,nav:'home'}};
+V.classics=()=>{const core=['vanilla','chocolate','strawberry','mint','cookies'].map(R),more=['caramel','raspberry','maple','pecan'].map(R);
+ return {top:topbar({brand:true}),html:`<div class="wrap"><div style="background:var(--pink);border-radius:30px;padding:28px 22px;margin-top:8px"><span class="eyebrow" style="color:var(--choc)">Classics</span><h1 class="h-hero" style="margin:8px 0">Timeless, made the right way.</h1><p class="lead" style="color:var(--choc);margin:0">The foundational five. Master these and every other flavor follows.</p></div>
+ <div class="grid" style="margin-top:18px">${core.map(card).join('')}</div><h2 class="h-sec">More timeless favorites</h2><div class="grid">${more.map(card).join('')}</div></div>`,nav:'classics'}};
+V.reserve=()=>{const main=RECIPES.filter(r=>r.coll==='reserve'&&r.n),con=RECIPES.filter(r=>r.coll==='reserve'&&!r.n);
+ return {cls:'reserve',top:topbar({brand:true}),html:`<div class="wrap" style="padding-top:18px"><span class="eyebrow gold">Signature Reserve</span><h1 class="h-hero" style="margin:10px 0 12px;color:#F6ECDD">Sophisticated flavors. Unforgettable indulgence.</h1><p style="color:#CDB89E;font-size:17px">Explore boldly. Refine thoughtfully.</p><div class="rule"></div>
+ <div class="warnbox" style="background:#3B2C26">${I.info}<div>Some recipes in this collection contain alcohol and are intended for adults. Spirits are added cold, so the alcohol stays in the finished ice cream.</div></div>
+ <div class="grid" style="margin-top:18px">${main.map(card).join('')}</div><h2 class="h-sec" style="color:#F6ECDD">In development</h2><p style="color:#CDB89E">Concepts waiting for their founding formulation — yours to write in the Laboratory.</p><div class="grid">${con.map(card).join('')}</div></div>`,nav:'reserve'}};
+
+function factorLabel(f){return f===0.5?'Half batch':f===1?'Standard batch':f===2?'Double batch':frac(f)+'× batch'}
+function batchesFor(id){return S.batches.filter(b=>b.rid===id).sort((a,b)=>b.n-a.n)}
+V.recipe=id=>{const r=R(id);if(!r)return V.missing();
+ if(!S.recent.length||S.recent[0]!==id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,8);save()}
+ const f=factor(id),fav=S.fav.includes(id),ch=S.checks[id]||{},ings=ingList(r),cust=isCustom(r),st=statusOf(r);
+ const total=ings.length,got=ings.filter(i=>ch[i.id]).length,bs=batchesFor(id),tested=S.tested.includes(id);
+ const src=r.source&&R(r.source);
+ const head=`<div class="rhead"><span class="eyebrow">${r.n?'No. '+pad2(r.n)+' · ':''}${esc(collName(r))}</span><div class="swbar" style="background:${esc(r.accent)}"></div>
+  <h1 class="h-rec">${esc(r.title)}</h1>${r.alt?`<p class="muted" style="margin:6px 0 0;font-weight:700">${esc(r.alt.join(' · '))}</p>`:''}${r.designation?`<p class="gold" style="font-weight:800;margin:8px 0 0">${esc(r.designation)}</p>`:''}
+  <p class="lead" style="margin:12px 0">${esc(r.desc||'')}</p>
+  <div class="row"><span class="chip st">${esc(cust?(r.status==='draft'?'Draft':'Personal recipe'):STATUS[st])}</span>${tested?`<span class="chip ok">${I.check.replace('<svg','<svg width="16" height="16"')} Kitchen-tested by owner</span>`:''}${r.eggless?'<span class="chip">Egg-free</span>':''}</div>
+  ${src?`<p class="small muted" style="margin-top:10px">Variation of <a class="link" href="#r-${esc(src.id)}" style="min-height:0">${esc(src.title)}</a>${r.variationDate?' · '+fmtDate(r.variationDate):''}</p>`:''}
+  ${r.story?`<div class="notebox"><b>The story.</b> ${esc(r.story)}</div>`:''}${safeImg(r.photo)?`<img class="photo" src="${safeImg(r.photo)}" alt="Photo of ${esc(r.title)}">`:''}</div>`;
+ const al=`<p style="margin:14px 0 0"><b>Allergens:</b> ${esc((r.allergens||[]).join(', ')||'None listed')}.${r.allergenNote?' '+esc(r.allergenNote):''}${r.caffeine?' Contains caffeine when made with regular coffee.':''}</p>
+  ${r.alcohol?`<div class="warnbox">${I.warn}<div><b>Contains alcohol. Adults only.</b> Spirits are added cold and remain in the finished ice cream — freezing doesn’t remove alcohol. Never heat or ignite it, and keep torches away.</div></div>`:''}`;
+ if(st==='concept')return {top:topbar({back:1,title:r.title}),html:`<div class="read">${head}<div class="panel"><h2 style="font-size:20px;margin-bottom:10px">Proposed flavor components</h2><ul class="plain">${r.components.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
+  <p class="muted" style="margin-top:14px">${esc(r.conceptNote)}</p>${al}
+  <div class="row" style="margin-top:20px"><button class="btn" data-act="develop" data-id="${r.id}">${I.flask} Develop this flavor</button><button class="btn sec" data-act="fav" data-id="${r.id}" aria-pressed="${fav}">${fav?I.heartF:I.heart} ${fav?'Favorited':'Favorite'}</button></div>${batchSection(r,bs)}</div>`,nav:r.coll==='reserve'?'reserve':'home',cls:r.coll==='reserve'?'':''};
+ const scales=[[0.5,'½×'],[1,'1×'],[2,'2×']],custom=![0.5,1,2].includes(f);
+ const ingHTML=(r.groups||[]).map(g=>`<div class="gname">${esc(g.name)}</div><ul class="ing">${g.items.map(i=>`<li><label><input type="checkbox" data-chk="${esc(i.id)}" ${ch[i.id]?'checked':''}><span class="amt">${fmtAmt(i.amt*f,i.unit)}</span><span class="nm">${esc(i.name)}${i.opt?' <span class="muted small">(optional)</span>':''}${i.note?` <span class="muted small">— ${esc(i.note)}</span>`:''}</span></label></li>`).join('')}</ul>`).join('');
+ const steps=(r.steps||[]).map((s,k)=>`<li><span class="n">${k+1}</span><div><h4>${esc(s.t)}</h4><p>${fill(s.x,r,f)}</p>${s.temp?`<span class="temp">${I.therm.replace('<svg','<svg width="16" height="16"')} ${fmtTemp(s.temp)}</span>`:''}${s.warn?`<p class="small" style="margin-top:8px;color:#9E2F45;font-weight:700">${esc(s.warn)}</p>`:''}</div></li>`).join('');
+ return {top:topbar({back:1,title:r.title}),html:`<div class="wrap"><div class="printonly"><div class="mark" style="font-size:34px">Churned.</div></div>
+ <div class="cols"><div class="stick">${head}
+  <div class="facts"><div class="fact"><b>${esc(yieldTxt(r,f).replace('≈ ',''))}</b><span>yield (est.)</span></div><div class="fact"><b>${Math.round(8*f)||'—'}</b><span>servings</span></div><div class="fact"><b>${id==='scarlet'?'6–12 h':'4–12 h'}</b><span>aging</span></div><div class="fact"><b>20–30 m</b><span>churning</span></div></div>
+  ${al}
+  <h2 class="h-sec">Batch size</h2><div class="seg noprint" role="group" aria-label="Batch size">${scales.map(([v,l])=>`<button data-act="scale" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}<button data-act="scalec" aria-pressed="${custom}">${custom?frac(f)+'×':'Custom'}</button></div>
+  <p class="small muted" style="margin:8px 0 0">${factorLabel(f)}. Temperatures and times stay the same. ${f>1?'<b>Churn in batches</b> — your machine’s fill line doesn’t change.':'Always stay below your machine’s max fill line.'}</p>
+  <div class="row noprint" style="margin-top:14px"><button class="btn wide" data-act="cook" data-id="${esc(id)}">${I.play} Start making</button></div>
+ </div><div>
+  <h2 class="h-sec">Ingredients</h2><div class="noprint"><div class="prog" aria-hidden="true"><i id="pg" style="width:${total?got/total*100:0}%"></i></div><p class="small muted" id="pgt" style="margin:0">${got} of ${total} ingredients ready</p>
+  <div class="row" style="margin-top:8px"><button class="btn sm soft" data-act="chkall">Check all</button><button class="btn sm soft" data-act="chkreset">Reset</button><button class="btn sm soft" data-act="shopadd" data-only="1">${I.bag} Add unchecked to list</button></div></div>
+  ${ingHTML||'<p class="muted">No ingredients yet.</p>'}
+  <h2 class="h-sec">Equipment</h2><ul class="plain">${equipFor(r).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+  <h2 class="h-sec">Method</h2><ol class="steps">${steps||'<li><span></span><p class="muted">No steps yet.</p></li>'}</ol>
+  ${(r.notes||[]).length?`<h2 class="h-sec">Creamery notes</h2>${r.notes.map(n=>`<div class="notebox">${esc(n)}</div>`).join('')}`:''}
+  <div class="notebox">Observe your machine’s maximum fill line. Yield is an estimate — it varies with ingredients, mix-ins, air incorporated, and your machine.</div>
+  ${(r.serve||[]).length?`<h2 class="h-sec">Serving suggestions</h2><ul class="plain">${r.serve.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  <div class="printonly"><h3 style="margin-top:20px">Notes</h3><div class="hand"></div></div>
+  <div class="row noprint" style="margin-top:26px"><button class="btn sec sm" data-act="fav" data-id="${esc(id)}" aria-pressed="${fav}">${fav?I.heartF:I.heart} ${fav?'Favorited':'Favorite'}</button><button class="btn sec sm" data-act="shopadd">${I.bag} Add all to list</button><button class="btn sec sm" data-act="mine" data-id="${esc(id)}">${I.flask} Make it mine</button>
+   ${cust?`<a class="btn sec sm" href="#lab-${esc(id)}">${I.edit} Edit</a>`:''}<button class="btn sec sm" data-act="sharer">${I.share} Share</button><button class="btn sec sm" data-act="print">${I.print} Print</button>${cust?`<button class="btn sec sm" data-act="delrec" data-id="${esc(id)}" style="color:#9E2F45;box-shadow:inset 0 0 0 2px #9E2F45">${I.trash} Delete</button>`:''}</div>
+  <div class="noprint">${batchSection(r,bs)}</div>
+ </div></div></div>`,nav:r.coll==='reserve'?'reserve':isCustom(r)?'mine':'home'}};
+function batchSection(r,bs){return `<h2 class="h-sec">My batch notes</h2>${bs.length?bs.map(batchCard).join(''):`<p class="muted">No batches yet. When you make this, record how it turned out — what went well, what you’d change, and who loved it.</p>`}
+ <a class="btn sec sm" href="#newbatch-${esc(r.id)}" style="margin-top:6px">${I.plus} Record a batch</a>`}
+function batchCard(b){const r=R(b.rid);return `<a class="batch" href="#batch-${esc(b.id)}"><div class="row" style="justify-content:space-between"><span class="bn">Batch No. ${pad2(b.n).padStart(3,'0')}${b.founding?' · The Inaugural Batch':''}</span>${starsRO(b.rating)}</div>
+ <strong style="font-size:17px">${esc(b.title||r?.title||'Recipe')}</strong><div class="small muted">${fmtDate(b.date)} · ${factorLabel(b.f)} · ${esc(BSTAT[b.status]||'')}</div>${b.well?`<p class="small" style="margin:6px 0 0">${esc(b.well).slice(0,120)}</p>`:''}</a>`}
+const BSTAT={planned:'Planned',progress:'In progress',completed:'Completed',refine:'Needs refinement',perfected:'Perfected by owner'};
+
+/* ---------- cooking mode ---------- */
+function cookSteps(r){return [{t:'Mise en place',prep:true}].concat(r.steps||[]).concat([{t:'Enjoy.',enjoy:true}])}
+V.cook=id=>{const r=R(id);if(!r||!r.steps)return V.missing();
+ if(!S.session||S.session.rid!==id){S.session={rid:id,f:factor(id),i:0,ok:{},started:Date.now()};save()}
+ const ss=S.session,steps=cookSteps(r),i=Math.min(ss.i,steps.length-1),s=steps[i],f=ss.f,N=steps.length;
+ let body;
+ if(s.prep){const ch=S.checks[id]||{};body=`<span class="stepn">STEP ${pad2(i+1)} OF ${pad2(N)}</span><h2>Mise en place</h2><p class="txt" style="margin-bottom:8px">Everything in its place. Weigh and set out each ingredient before you begin. ${factorLabel(f)}.</p>
+  ${(r.groups||[]).map(g=>`<div class="gname">${esc(g.name)}</div><ul class="ing">${g.items.map(x=>`<li><label><input type="checkbox" data-chk="${esc(x.id)}" ${ch[x.id]?'checked':''}><span class="amt">${fmtAmt(x.amt*f,x.unit)}</span><span class="nm">${esc(x.name)}</span></label></li>`).join('')}</ul>`).join('')}
+  <div class="notebox" style="margin-top:16px">Prepare your ice cream maker according to its manufacturer${f>1?', and plan to churn in batches below the max fill line':''}.</div>`}
+ else if(s.enjoy){body=`<div class="enjoy"><span class="est">${esc(r.title.toUpperCase())}</span><h2 class="mark">Enjoy.</h2><p class="txt">You made this. Take a scoop, then tell your future self how it went.</p>
+  <div style="display:grid;gap:10px;max-width:420px;margin:26px auto 0"><a class="btn wide" href="#newbatch-${esc(id)}" data-act="finishcook">Record this batch</a><button class="btn sec wide" data-act="endcook">Finish without recording</button></div></div>`}
+ else{body=`<span class="stepn">STEP ${pad2(i+1)} OF ${pad2(N)}</span><h2>${esc(s.t)}</h2><p class="txt">${fill(s.x,r,f)}</p>
+  ${s.temp?`<div class="bigtemp">${I.therm.replace('<svg','<svg width="30" height="30"')}<div><b>${fmtTemp(s.temp,false)}</b><div style="font-weight:700">${S.prefs.c?esc(fmtTemp(s.temp).split(' · ')[1]||''):''}</div></div></div>
+   <button class="ckpill" data-act="tempok" aria-pressed="${!!ss.ok[i]}">${ss.ok[i]?I.check.replace('<svg','<svg width="22" height="22"'):I.therm.replace('<svg','<svg width="22" height="22"')} I’ve reached the target temperature</button>`:''}
+  ${s.warn?`<div class="warnbox">${I.warn}<div>${esc(s.warn)}</div></div>`:''}
+  ${s.timer?`<button class="btn soft wide" style="margin-top:16px" data-act="steptimer" data-min="${s.timer}" data-l="${esc(s.timerLabel||s.t)}">${I.timer} Start ${s.timer>=60?(s.timer/60)+'-hour':s.timer+'-minute'} timer</button><p class="small muted" style="text-align:center;margin-top:6px">Timers are reminders. Texture and temperature decide.</p>`:''}`}
+ return {cook:true,html:`<div class="cook" role="dialog" aria-label="Cooking ${esc(r.title)}"><div class="bar"><button class="ib" data-act="exitcook" aria-label="Exit cooking mode">${I.close}</button><div style="flex:1"><div class="prog" style="margin:0"><i style="width:${(i+1)/N*100}%"></i></div><div class="small muted" style="margin-top:4px;font-weight:700">${esc(r.title)} · ${factorLabel(f)}</div></div>
+ ${'wakeLock' in navigator?`<button class="ib" data-act="wake" aria-pressed="${!!wake}" aria-label="Keep screen on" title="Keep screen on" style="${wake?'background:var(--pink)':''}">${I.sun}</button>`:''}<button class="ib" data-act="timers" aria-label="Timers">${I.timer}</button></div>
+ <div class="body" id="cookbody">${body}</div>${s.enjoy?'':`<div class="foot"><button class="btn sec" data-act="prev" ${i===0?'disabled':''}>Back</button><button class="btn" data-act="next">${i===N-2?'Finish':'Next step'}</button></div>`}</div>`}};
+let wake=null;
+async function toggleWake(){try{if(wake){await wake.release();wake=null}else{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){wake=null;toast('Keeping the screen on isn’t available here')}render(true)}
+
+/* ---------- batch journal ---------- */
+let BF=null;
+V.newbatch=rid=>{const r=R(rid);if(!r)return V.missing();
+ if(!BF||BF.rid!==rid||BF.id)BF={rid,f:(S.session&&S.session.rid===rid)?S.session.f:factor(rid),date:todayISO(),status:'completed',rating:0,sub:{},photos:[]};
+ return batchForm(r,'Record a batch')};
+V.editbatch=id=>{const b=S.batches.find(x=>x.id===id);if(!b)return V.missing();if(!BF||BF.id!==id)BF=JSON.parse(JSON.stringify(b));return batchForm(R(b.rid)||{title:b.title,id:b.rid},'Edit batch')};
+function batchForm(r,title){const b=BF,fld=(k,l,ph,ta)=>`<label class="fld"><span>${l}</span>${ta?`<textarea class="in" data-bf="${k}" placeholder="${esc(ph||'')}">${esc(b[k]||'')}</textarea>`:`<input class="in" data-bf="${k}" value="${esc(b[k]||'')}" placeholder="${esc(ph||'')}">`}</label>`;
+ const first=!S.batches.some(x=>x.status==='completed'||x.status==='refine'||x.status==='perfected');
+ return {top:topbar({back:1,title}),html:`<div class="read"><span class="eyebrow">${esc(r.title)}</span><h1 class="h-rec" style="margin:8px 0 4px">${esc(title)}</h1>${!b.id&&first?'<p class="gold" style="font-weight:800">This will be your founding batch — Batch No. 001.</p>':''}
+ <div class="g2" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label class="fld"><span>Date</span><input class="in" type="date" data-bf="date" value="${esc(b.date)}"></label>
+ <label class="fld"><span>Batch size</span><select class="in" data-bf="f">${[[0.5,'Half'],[1,'Standard'],[2,'Double']].concat([0.5,1,2].includes(+b.f)?[]:[[b.f,frac(b.f)+'×']]).map(([v,l])=>`<option value="${v}" ${+b.f===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ <label class="fld"><span>Status</span><select class="in" data-bf="status">${Object.entries(BSTAT).map(([k,l])=>`<option value="${k}" ${b.status===k?'selected':''}>${l}</option>`).join('')}</select></label>
+ <div class="fld"><span>Mom’s tasting score</span>${stars(b.rating,'rating')}</div>
+ <details class="acc"><summary>Detailed scores (optional)</summary><div class="b">${[['flavor','Flavor'],['cream','Creaminess'],['sweet','Sweetness balance'],['texture','Texture'],['look','Presentation']].map(([k,l])=>`<div class="fld"><span>${l}</span>${stars(b.sub[k]||0,'sub.'+k,1)}</div>`).join('')}</div></details>
+ ${fld('well','What went well','Silky, perfect vanilla…',1)}${fld('changed','What I changed','Used a little less sugar…',1)}${fld('next','Next time I’d…','',1)}
+ ${fld('who','Who enjoyed it?','The whole family…')}${fld('brands','Ingredient brands used','')}${fld('flavorN','Flavor notes','',1)}${fld('textureN','Texture notes','',1)}
+ <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${fld('churn','Churn (min)','25')}${fld('aged','Aged (hrs)','8')}${fld('yield','Actual yield','1 qt')}</div>
+ <label class="fld"><span>Would you make this again?</span><select class="in" data-bf="again"><option value="">—</option>${['Absolutely','With changes','Probably not'].map(x=>`<option ${b.again===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label class="ckpill" style="cursor:pointer"><input type="checkbox" data-bf="newfav" ${b.newfav?'checked':''} style="width:22px;height:22px"> A new favorite</label>
+ ${(!b.id&&first)||b.founding?fld('message','A personal message for the founding record','',1):''}
+ <div class="fld"><span>Photos</span><div id="bphotos">${(b.photos||[]).map((p,k)=>`<div style="position:relative"><img class="photo" src="${safeImg(p)}" alt="Batch photo ${k+1}"><button class="btn sm soft" style="position:absolute;top:18px;right:8px" data-act="bphotodel" data-k="${k}">Remove</button></div>`).join('')}</div>
+ <label class="btn sec sm" style="cursor:pointer">${I.cam} Add a photo<input type="file" accept="image/*" data-bfphoto hidden></label></div>
+ <div class="row" style="margin:24px 0"><button class="btn" data-act="savebatch">Save batch</button>${b.id?`<button class="btn sec" data-act="delbatch" style="color:#9E2F45;box-shadow:inset 0 0 0 2px #9E2F45">Delete</button>`:''}</div></div>`,nav:'mine'}}
+async function saveBatch(){const b=BF,r=R(b.rid);b.f=+b.f||1;
+ if(!b.id){b.id=uid('b');b.n=(S.batches.reduce((m,x)=>Math.max(m,x.n||0),0))+1;b.title=r?r.title:'';b.version=r?.version||'founding v2026.1';
+  b.ings=r?ingList(r).map(i=>({n:i.name,a:i.amt*b.f,u:i.unit,g:i.group})):[];b.steps=r?(r.steps||[]).map(s=>({t:s.t,x:plain(fill(s.x,r,b.f))})):[];b.created=Date.now();
+  const done=['completed','refine','perfected'];
+  if(done.includes(b.status)&&!S.batches.some(x=>done.includes(x.status))){b.founding=true;S.founding={id:b.id,date:b.date,rid:b.rid}}
+  S.batches.push(b)}
+ else{const k=S.batches.findIndex(x=>x.id===b.id);S.batches[k]=b}
+ if(['completed','refine','perfected'].includes(b.status)&&!S.tested.includes(b.rid))S.tested.push(b.rid);
+ if(b.newfav&&!S.fav.includes(b.rid))S.fav.push(b.rid);
+ if(S.session&&S.session.rid===b.rid)S.session=null;
+ const fnd=b.founding&&!b._celebrated;b._celebrated=true;save();BF=null;location.hash='batch-'+b.id;
+ if(fnd)setTimeout(()=>sheet(`<div style="text-align:center;padding:16px 0"><span class="est">THE INAUGURAL BATCH · NO. 001</span><h2 class="h-hero" style="margin:14px 0">Every great creamery begins with a single scoop.</h2><p class="lead">Today, you made yours.</p><button class="btn" data-act="close" style="margin-top:12px">Enjoy</button></div>`,{label:'Founding batch'}),200)}
+V.batch=id=>{const b=S.batches.find(x=>x.id===id);if(!b)return V.missing();const r=R(b.rid);
+ const L=(l,v)=>v?`<div style="margin:14px 0"><div class="eyebrow">${l}</div><p style="margin:4px 0 0;white-space:pre-wrap">${esc(v)}</p></div>`:'';
+ return {top:topbar({back:1,title:'Batch No. '+String(b.n).padStart(3,'0')}),html:`<div class="read"><span class="bn" style="font-family:var(--fh);font-weight:900;color:var(--caramel)">BATCH NO. ${String(b.n).padStart(3,'0')}${b.founding?' · THE INAUGURAL BATCH':''}</span>
+ <h1 class="h-rec" style="margin:8px 0">${esc(b.title)}</h1><p class="muted">${fmtDate(b.date)} · ${factorLabel(b.f)} · ${esc(BSTAT[b.status]||'')}</p>
+ ${b.rating?`<div class="eyebrow" style="margin-top:14px">Mom’s tasting score</div><div style="font-size:26px">${starsRO(b.rating)}</div>`:''}
+ ${Object.keys(b.sub||{}).length?`<div class="small muted">${Object.entries(b.sub).filter(e=>e[1]).map(([k,v])=>({flavor:'Flavor',cream:'Creaminess',sweet:'Sweetness',texture:'Texture',look:'Presentation'}[k]+' '+v+'/5')).join(' · ')}</div>`:''}
+ ${(b.photos||[]).map(p=>`<img class="photo" src="${safeImg(p)}" alt="Batch photo">`).join('')}
+ ${L('A message for the founding record',b.message)}${L('What went well',b.well)}${L('What I changed',b.changed)}${L('Next time',b.next)}${L('Who enjoyed it',b.who)}${L('Ingredient brands',b.brands)}${L('Flavor',b.flavorN)}${L('Texture',b.textureN)}
+ ${L('Churning',b.churn&&b.churn+' min')}${L('Aging',b.aged&&b.aged+' hours')}${L('Actual yield',b.yield)}${L('Make it again?',b.again)}
+ <details class="acc"><summary>Recipe as made</summary><div class="b"><ul class="plain">${(b.ings||[]).map(i=>`<li><b>${fmtAmt(i.a,i.u)}</b> ${esc(i.n)}</li>`).join('')}</ul><ol style="padding-left:20px">${(b.steps||[]).map(s=>`<li style="margin:8px 0"><b>${esc(s.t)}.</b> ${esc(s.x)}</li>`).join('')}</ol><p class="small muted">${esc(b.version||'')}</p></div></details>
+ <div class="row" style="margin:22px 0"><a class="btn sec" href="#editbatch-${esc(b.id)}">${I.edit} Edit</a>${r?`<a class="btn sec" href="#r-${esc(r.id)}">View recipe</a>`:''}</div></div>`,nav:'mine'}};
+V.journal=()=>({top:topbar({back:1,title:'Batch journal'}),html:`<div class="read"><h1 class="h-coll" style="margin:8px 0 6px">Batch journal</h1><p class="muted">Every batch, exactly as it was made.</p>${S.batches.length?[...S.batches].sort((a,b)=>b.n-a.n).map(batchCard).join(''):'<div class="empty"><h3>No batches yet</h3><p>Your first one will be Batch No. 001.</p></div>'}</div>`,nav:'mine'});
+
+/* ---------- My Recipes ---------- */
+V.mine=()=>{const cs=Object.values(S.custom).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const ready=cs.filter(r=>r.status!=='draft'),drafts=cs.filter(r=>r.status==='draft'),favs=S.fav.map(R).filter(Boolean);
+ const done=S.batches.filter(b=>['completed','refine','perfected'].includes(b.status));
+ const cnt={};done.forEach(b=>cnt[b.rid]=(cnt[b.rid]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+ const rated=done.filter(b=>b.rating).sort((a,b)=>b.rating-a.rating||b.n-a.n)[0];
+ const fb=S.founding&&S.batches.find(b=>b.id===S.founding.id);
+ return {top:topbar({brand:true}),html:`<div class="wrap"><h1 class="h-hero" style="margin:12px 0 6px">My Recipes</h1><p class="lead">Your kitchen. Your creamery. Endless possibilities.</p>
+ <a class="feature" href="#lab" style="background:var(--blue)"><div class="scoop" style="background:var(--pink)"></div><span class="eyebrow" style="color:var(--choc)">The Churned Laboratory</span><h2 class="h-coll" style="margin:6px 0 4px">Imagination is the secret ingredient.</h2><p style="margin:0 0 14px;color:var(--esp)">Imagine. Experiment. Create.</p><span class="btn sm">${I.plus} New recipe</span></a>
+ ${fb?`<h2 class="h-sec">The founding record</h2><a class="batch" href="#batch-${fb.id}" style="background:var(--cream);box-shadow:0 0 0 2px var(--caramel)"><span class="bn">THE INAUGURAL BATCH · NO. 001</span><strong style="display:block;font-size:19px;margin:4px 0">${esc(fb.title)}</strong><span class="small muted">Founded ${fmtDate(fb.date)}</span> ${starsRO(fb.rating)}</a>`:''}
+ ${done.length?`<h2 class="h-sec">Your creamery</h2><div class="stat"><div><b>${done.length}</b><span>batches</span></div><div><b>${Object.keys(cnt).length}</b><span>flavors made</span></div><div><b>${cs.length}</b><span>own recipes</span></div></div>
+ <p class="small muted" style="margin-top:10px">${top?`Most made: <b>${esc(R(top[0])?.title||'')}</b>. `:''}${rated?`Highest rated: <b>${esc(rated.title)}</b> ${starsRO(rated.rating)}. `:''}${S.founding?`Founded ${fmtDate(S.founding.date)}.`:''}</p>`:''}
+ <h2 class="h-sec">My creations</h2>${ready.length?`<div class="grid">${ready.map(card).join('')}</div>`:'<p class="muted">Nothing here yet. Start one in the Laboratory, or tap <b>Make it mine</b> on any recipe.</p>'}
+ ${drafts.length?`<h2 class="h-sec">Drafts</h2><div class="grid">${drafts.map(card).join('')}</div>`:''}
+ <h2 class="h-sec">Favorites</h2>${favs.length?`<div class="grid">${favs.map(card).join('')}</div>`:'<p class="muted">Tap the heart on any recipe to keep it here.</p>'}
+ <div class="row" style="justify-content:space-between;align-items:end"><h2 class="h-sec">Batch journal</h2>${S.batches.length>3?'<a class="link" href="#journal" style="margin-bottom:10px">See all</a>':''}</div>
+ ${S.batches.length?[...S.batches].sort((a,b)=>b.n-a.n).slice(0,3).map(batchCard).join(''):'<p class="muted">Every batch you record lands here, with its tasting score and notes.</p>'}
+ <details class="acc" style="margin-top:26px"><summary>How new flavors are born</summary><div class="b">${[['Inspiration','Begin with a dessert, memory, seasonal ingredient, or unexpected combination.'],['Balance','Consider sweetness, richness, acidity, bitterness, and texture.'],['Experimentation','Make small batches and change ingredients thoughtfully.'],['Documentation','Record precise quantities so successful creations can be repeated.'],['Refinement','Taste, evaluate, and improve until it meets your own standard.']].map(([h,t],k)=>`<div class="princ"><b class="n">${k+1}</b><div><b>${h}.</b> ${t}</div></div>`).join('')}</div></details></div>`,nav:'mine'}};
+
+/* ---------- Laboratory ---------- */
+let LAB=null;
+const UNITS=[['g','g'],['mL','mL'],['tsp','tsp'],['tbsp','tbsp'],['ct','whole'],['pinch','pinch'],['taste','to taste']];
+const GROUPS=['Base','Flavoring','Fruit','Swirl','Mix-ins','Topping'];
+const SWATCH=['#B9D9EC','#F3B5C8','#FFF1D6','#6B4433','#C58E50','#C5D6AB','#C9E4D5','#D8C9E7','#C9607C','#929BC6','#F2C3A2','#F4E6A5','#765446','#D2384F','#CFE3A6','#A86B3C'];
+function toRows(r){return ingList(r).map(i=>({id:i.id,name:i.name,amt:i.amt,unit:i.unit==='asneeded'?'taste':i.unit,group:i.group,opt:!!i.opt,note:i.note||''}))}
+function labelMap(rows){const seen={},m={};rows.forEach(r=>{const b=(r.name||'ingredient').trim();seen[b]=(seen[b]||0)+1;m[r.id]=seen[b]>1?`${b} (${seen[b]})`:b});return m}
+function idsToNames(t,rows){const m=labelMap(rows);return (t||'').replace(/\{([^{}:]+)\}/g,(x,k)=>m[k]?`{${m[k]}}`:x)}
+function namesToIds(t,rows){const m=labelMap(rows),inv={};Object.entries(m).forEach(([id,l])=>inv[l.toLowerCase()]=id);return (t||'').replace(/\{([^{}]+)\}/g,(x,k)=>inv[k.trim().toLowerCase()]?`{${inv[k.trim().toLowerCase()]}}`:x)}
+function newLab(seed={}){LAB={step:1,id:null,d:Object.assign({title:'',inspiration:'',desc:'',story:'',base:'',rows:[],steps:[],accent:'#B9D9EC',collLabel:'My Creations',photo:'',difficulty:'Moderate',yieldText:'≈ 1 quart',allergens:[],alcohol:false},seed)}}
+function labFrom(r){const rows=toRows(r);LAB={step:1,id:r.id,d:{title:r.title,inspiration:r.inspiration||'',desc:r.desc||'',story:r.story||'',base:r.base||'',rows,steps:(r.steps||[]).map(s=>({t:s.t,x:idsToNames(s.x,rows),temp:s.temp||'',timer:s.timer||'',warn:s.warn||''})),accent:r.accent,collLabel:r.collLabel||'My Creations',photo:r.photo||'',difficulty:r.difficulty||'Moderate',yieldText:r.yieldText||'≈ 1 quart',allergens:r.allergens||[],alcohol:!!r.alcohol,source:r.source,variationDate:r.variationDate,createdAt:r.createdAt,version:r.version}}}
+const TPL={
+ custard:{l:'French-style custard',s:'Silky, rich, egg-yolk base',rows:BASE(400,300,140,72),steps:()=>custard()},
+ eggless:{l:'Eggless cream base',s:'Clean, bright, quick',rows:[['cream',430,'g','heavy cream'],['milk',240,'g','whole milk'],['sugar',150,'g','granulated sugar'],['salt',1,'g','fine sea salt']],steps:()=>[{t:'Dissolve the sugar',x:'Warm {milk} whole milk with {sugar} granulated sugar and {salt} fine sea salt, stirring until dissolved.'},{t:'Add the cream',x:'Remove from the heat and whisk in {cream} heavy cream.'}].concat(tail())},
+ fruit:{l:'Fruit-based cream',s:'Reduced fruit, no eggs',rows:BASE(380,220,115,0).concat([['fruit',300,'g','fruit, prepared'],['fsugar',45,'g','granulated sugar'],['lemon',10,'g','lemon juice']]),
+  steps:()=>[{t:'Reduce the fruit',x:'Simmer {fruit} fruit with {fsugar} sugar, stirring, until about {w:200} remains.',timer:15,timerLabel:'Fruit reduction'},{t:'Purée',x:'Cool slightly and blend with {lemon} lemon juice.'},{t:'Dissolve the sugar',x:'Warm {milk} whole milk with {sugar} granulated sugar and {salt} fine sea salt until dissolved.'},{t:'Combine',x:'Cool, blend with the fruit purée, then whisk in {cream} heavy cream.'}].concat(tail())},
+ chocolate:{l:'Chocolate base',s:'Cocoa and dark chocolate custard',from:'chocolate'},
+ nut:{l:'Nut-based cream',s:'Nut paste custard',rows:BASE(340,350,145,72).concat([['paste',100,'g','unsweetened nut paste']]),steps:()=>custard({mid:[{t:'Blend in the nut paste',x:'While the custard is warm, blend in {paste} nut paste until smooth.'}]})},
+ blank:{l:'Custom base',s:'Start from scratch'}};
+function applyTpl(k){const t=TPL[k];let rows=[],steps=[];
+ if(t.from){const r=R(t.from);rows=toRows(r).filter(x=>!(t.strip||[]).includes(x.id));steps=(r.steps||[]).filter(s=>!(t.strip&&/vanilla|extract/i.test(s.t))).map(s=>({t:s.t,x:idsToNames(s.x,rows),temp:s.temp||'',timer:s.timer||'',warn:s.warn||''}))}
+ else if(t.rows){rows=t.rows.map(([id,amt,unit,name])=>({id,name,amt,unit,group:['fruit','fsugar','lemon'].includes(id)?'Fruit':id==='paste'?'Flavoring':'Base',opt:false,note:''}));steps=t.steps().map(s=>({t:s.t,x:idsToNames(s.x,rows),temp:s.temp||'',timer:s.timer||'',warn:s.warn||''}))}
+ rows.forEach(x=>{if(/base|custard/i.test(x.group))x.group='Base'});
+ const keep=LAB.d.rows.filter(x=>x._concept);LAB.d.rows=rows.concat(keep);LAB.d.steps=steps;LAB.d.base=t.l}
+V.lab=id=>{if(id){if(!LAB||LAB.id!==id){const r=S.custom[id];if(!r)return V.missing();labFrom(r)}}else if(!LAB||LAB.id)newLab();
+ const d=LAB.d,st=LAB.step,names=['Inspiration','Foundation','Ingredients','Method','Identity','Review'];
+ let h='';
+ if(st===1)h=`<h2 class="h-coll">What are you creating?</h2><label class="fld"><span>Recipe name</span><input class="in" data-lab="title" value="${esc(d.title)}" placeholder="Lemon Blueberry Pie" autofocus></label>
+  <label class="fld"><span>Flavor inspiration</span><input class="in" data-lab="inspiration" value="${esc(d.inspiration)}" placeholder="Grandma’s summer pie"></label>
+  <label class="fld"><span>Short description</span><textarea class="in" data-lab="desc" placeholder="Bright lemon cream with a ripple of blueberry…">${esc(d.desc)}</textarea></label>
+  <label class="fld"><span>A memory or story (optional)</span><textarea class="in" data-lab="story">${esc(d.story)}</textarea></label>
+  <p class="small muted">Ideas: Chocolate Raspberry Truffle · Birthday Cake · Strawberry Shortcake · Maple Cinnamon · Coconut Cream Pie</p>`;
+ if(st===2)h=`<h2 class="h-coll">Choose a foundation</h2><p class="muted">Pick a starting point. You can change anything afterward.</p><div class="pick">${Object.entries(TPL).map(([k,t])=>`<button data-act="tpl" data-k="${k}" aria-pressed="${d.base===t.l}"><b>${t.l}</b><span>${t.s}</span></button>`).join('')}</div>
+  <label class="fld" style="margin-top:22px"><span>…or duplicate an existing recipe</span><select class="in" id="dupsel"><option value="">Choose a recipe</option>${ALL().filter(r=>r.steps&&r.id!==LAB.id).map(r=>`<option value="${esc(r.id)}">${r.n?pad2(r.n)+' · ':''}${esc(r.title)}</option>`).join('')}</select></label><button class="btn sec sm" data-act="dup">Use this recipe</button>
+  <p class="small muted" style="margin-top:14px">${d.rows.length?`Currently ${d.rows.length} ingredients and ${d.steps.length} steps.`:''} Duplicating never changes the original.</p>`;
+ if(st===3)h=`<h2 class="h-coll">Build the ingredients</h2><p class="muted small">Weigh in grams where you can — it makes a great batch repeatable.</p>${d.rows.map((x,k)=>`<div class="erow"><input class="in" data-row="${k}" data-k="name" value="${esc(x.name)}" placeholder="Ingredient" aria-label="Ingredient name">
+  <div class="g3"><input class="in" data-row="${k}" data-k="amt" inputmode="decimal" value="${esc(x.amt)}" placeholder="Qty" aria-label="Quantity"><select class="in" data-row="${k}" data-k="unit" aria-label="Unit">${UNITS.map(([v,l])=>`<option value="${v}" ${x.unit===v?'selected':''}>${l}</option>`).join('')}</select>
+  <select class="in" data-row="${k}" data-k="group" aria-label="Group">${[...new Set(GROUPS.concat(d.rows.map(r=>r.group)).filter(Boolean))].map(g=>`<option ${x.group===g?'selected':''}>${esc(g)}</option>`).join('')}</select></div>
+  <input class="in" style="margin-top:8px" data-row="${k}" data-k="note" value="${esc(x.note)}" placeholder="Note (optional)" aria-label="Note">
+  <div class="ctl"><label class="small" style="display:flex;align-items:center;gap:6px;margin-right:auto;font-weight:700"><input type="checkbox" data-row="${k}" data-k="opt" ${x.opt?'checked':''}> Optional</label><button class="ib" data-act="rmv" data-k="${k}" data-d="-1" aria-label="Move up">${I.up}</button><button class="ib" data-act="rmv" data-k="${k}" data-d="1" aria-label="Move down">${I.down}</button><button class="ib" data-act="rdel" data-k="${k}" aria-label="Remove ingredient">${I.trash}</button></div></div>`).join('')}
+  <button class="btn sec wide" data-act="radd">${I.plus} Add ingredient</button>`;
+ if(st===4){const lm=labelMap(d.rows);h=`<h2 class="h-coll">Create the method</h2><p class="muted small">Tap an ingredient chip to drop its amount into a step — it will scale automatically with the batch size.</p>${d.steps.map((s,k)=>`<div class="erow"><div class="small" style="font-weight:800;color:var(--esp)">Step ${k+1}</div><input class="in" style="margin-top:6px" data-st="${k}" data-k="t" value="${esc(s.t)}" placeholder="Title" aria-label="Step title">
+  <textarea class="in" style="margin-top:8px" data-st="${k}" data-k="x" placeholder="Instruction" aria-label="Instruction" id="stx${k}">${esc(s.x)}</textarea>
+  <div class="tokens">${d.rows.filter(r=>r.name).map(r=>`<button data-act="tok" data-k="${k}" data-l="${esc(lm[r.id])}">+ ${esc(lm[r.id])}</button>`).join('')}</div>
+  <div class="g2"><input class="in" data-st="${k}" data-k="temp" value="${esc(s.temp)}" placeholder="Temp °F (e.g. 170–175)" aria-label="Target temperature in Fahrenheit"><input class="in" data-st="${k}" data-k="timer" inputmode="decimal" value="${esc(s.timer)}" placeholder="Timer (min)" aria-label="Timer minutes"></div>
+  <div class="ctl"><button class="ib" data-act="smv" data-k="${k}" data-d="-1" aria-label="Move up">${I.up}</button><button class="ib" data-act="smv" data-k="${k}" data-d="1" aria-label="Move down">${I.down}</button><button class="ib" data-act="sdel" data-k="${k}" aria-label="Remove step">${I.trash}</button></div></div>`).join('')}
+  <div class="row"><button class="btn sec" data-act="sadd">${I.plus} Add step</button>${!d.steps.length?'<button class="btn soft" data-act="tailtpl">Add cool, age, churn & harden steps</button>':''}</div>`}
+ if(st===5)h=`<h2 class="h-coll">Give it an identity</h2><div class="fld"><span>Flavor color</span><div class="colors">${SWATCH.map(c=>`<button data-act="color" data-c="${c}" style="background:${c}" aria-pressed="${d.accent===c}" aria-label="Color ${c}"></button>`).join('')}</div></div>
+  <label class="fld"><span>Collection label</span><input class="in" data-lab="collLabel" value="${esc(d.collLabel)}"></label>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label class="fld"><span>Difficulty</span><select class="in" data-lab="difficulty">${['Easy','Moderate','Advanced'].map(x=>`<option ${d.difficulty===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="fld"><span>Estimated yield</span><input class="in" data-lab="yieldText" value="${esc(d.yieldText)}"></label></div>
+  <label class="fld"><span>Allergens (comma separated)</span><input class="in" data-lab="allergensTxt" value="${esc(d.allergens.join(', '))}" placeholder="Milk, Eggs"></label>
+  <label class="ckpill" style="cursor:pointer"><input type="checkbox" data-lab="alcohol" ${d.alcohol?'checked':''} style="width:22px;height:22px"> Contains alcohol (adults only)</label>
+  <div class="fld"><span>Photo (optional)</span>${safeImg(d.photo)?`<img class="photo" src="${safeImg(d.photo)}" alt="Recipe photo"><button class="btn sm soft" data-act="labphotodel">Remove photo</button> `:''}<label class="btn sec sm" style="cursor:pointer">${I.cam} ${d.photo?'Replace':'Add'} photo<input type="file" accept="image/*" data-labphoto hidden></label></div>`;
+ if(st===6){const miss=labMissing();const r=labToRecipe(true);h=`<h2 class="h-coll">Review and save</h2>${miss.length?`<div class="notebox"><b>Still to finish:</b> ${miss.join(', ')}. You can save it as a draft for now.</div>`:'<div class="notebox">Looks complete. Save it as ready to make.</div>'}
+  <div class="panel" style="margin-top:12px"><div class="swbar" style="background:${esc(r.accent)};margin-top:0"></div><h3 style="font-size:26px">${esc(r.title||'Untitled')}</h3><p class="muted">${esc(r.desc)}</p>
+  ${r.groups.map(g=>`<div class="gname">${esc(g.name)}</div><ul class="plain">${g.items.map(i=>`<li><b>${i.unit==='taste'?'':fmtAmt(i.amt,i.unit)}</b> ${esc(i.name)}${i.unit==='taste'?' — to taste':''}</li>`).join('')}</ul>`).join('')}
+  <div class="gname">Method</div><ol style="padding-left:20px">${r.steps.map(s=>`<li style="margin:6px 0"><b>${esc(s.t)}.</b> ${fill(s.x,r,1)}${s.temp?` <span class="muted">(${fmtTemp(s.temp)})</span>`:''}</li>`).join('')}</ol></div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-act="labsave" data-s="ready" ${miss.length?'disabled':''}>Save — ready to make</button><button class="btn sec" data-act="labsave" data-s="draft">Save as draft</button></div>`}
+ return {top:topbar({back:1,title:'The Churned Laboratory'}),html:`<div class="read"><span class="eyebrow">${LAB.id?'Editing':'New creation'} · ${names[st-1]}</span><div class="wizbar" aria-hidden="true">${names.map((n,k)=>`<i class="${k<st?'on':''}"></i>`).join('')}</div>${h}
+  <div class="row" style="margin:26px 0 10px;justify-content:space-between">${st>1?`<button class="btn sec" data-act="labstep" data-d="-1">Back</button>`:'<span></span>'}${st<6?`<button class="btn" data-act="labstep" data-d="1">Continue</button>`:''}</div>
+  ${st<6&&d.title?`<button class="link" data-act="labsave" data-s="draft">Save draft and close</button>`:''}</div>`,nav:'mine'}};
+function labMissing(){const d=LAB.d,m=[];if(!d.title.trim())m.push('a name');if(!d.rows.filter(r=>r.name.trim()).length)m.push('ingredients');
+ if(d.rows.some(r=>r.name.trim()&&r.unit!=='taste'&&!(parseFloat(r.amt)>0)))m.push('some quantities');if(!d.steps.filter(s=>s.x.trim()).length)m.push('method steps');return m}
+function labToRecipe(preview){const d=LAB.d,rows=d.rows.filter(r=>r.name.trim()),groups=[];
+ rows.forEach(r=>{let g=groups.find(x=>x.name===(r.group||'Base'));if(!g){g={name:r.group||'Base',items:[]};groups.push(g)}g.items.push({id:r.id,amt:parseFloat(r.amt)||0,unit:r.unit,name:r.name.trim(),opt:r.opt||undefined,note:r.note||undefined})});
+ const steps=d.steps.filter(s=>s.x.trim()||s.t.trim()).map(s=>({t:s.t.trim()||'Step',x:namesToIds(s.x,rows),temp:s.temp||undefined,timer:parseFloat(s.timer)||undefined,timerLabel:parseFloat(s.timer)?(s.t||'Step'):undefined,warn:s.warn||undefined}));
+ return {id:LAB.id||'preview',title:d.title.trim(),coll:'mine',collLabel:d.collLabel,accent:d.accent,desc:d.desc,inspiration:d.inspiration,story:d.story,base:d.base,groups,steps,photo:d.photo,difficulty:d.difficulty,yieldText:d.yieldText,allergens:d.allergens,alcohol:d.alcohol,source:d.source,variationDate:d.variationDate}}
+function labSave(status){const r=labToRecipe();if(!r.title){toast('Give your creation a name first');LAB.step=1;render();return}
+ const old=LAB.id&&S.custom[LAB.id];r.id=LAB.id||uid('p');r.status=status;r.createdAt=old?.createdAt||LAB.d.createdAt||Date.now();r.updatedAt=Date.now();r.version=((old&&old.version)||0)+1;
+ S.custom[r.id]=r;save();LAB=null;toast(status==='draft'?'Draft saved':'Saved to My Recipes');location.hash='r-'+r.id}
+function makeMine(id){const o=R(id);if(!o)return;const c=JSON.parse(JSON.stringify(o));c.id=uid('p');c.title=o.title+' — Mom’s Version';c.source=o.id;c.variationDate=todayISO();c.status='ready';c.coll='mine';c.collLabel='My Variations';c.createdAt=c.updatedAt=Date.now();c.version=1;delete c.n;delete c.designation;
+ if(!c.steps){c.status='draft'}S.custom[c.id]=c;save();LAB=null;toast('Copied to My Recipes — the original is untouched');location.hash='lab-'+c.id}
+function develop(id){const o=R(id);newLab({title:o.title+' — My Formulation',inspiration:o.desc,desc:o.desc,allergens:o.allergens||[],alcohol:!!o.alcohol,accent:o.accent,collLabel:'Signature Reserve — My Formulations',source:o.id});
+ applyTpl('custard');(o.components||[]).forEach((c,k)=>LAB.d.rows.push({id:'c'+k,name:c,amt:'',unit:'g',group:'Flavoring',opt:false,note:'',_concept:1}));LAB.d.base='French-style custard';LAB.step=3;location.hash='lab';render()}
+
+/* ---------- Shopping ---------- */
+V.shop=()=>{const items=mergedShop(),by={};items.forEach(i=>(by[i.cat]=by[i.cat]||[]).push(i));const srcs=Object.entries(S.shop.srcs).filter(([id])=>S.shop.items.some(i=>i.src===id));
+ return {top:topbar({back:1,title:'Shopping list'}),html:`<div class="read"><h1 class="h-coll" style="margin:8px 0 6px">Shopping list</h1>
+ ${srcs.length?`<div class="fld"><span>Recipes on this list</span>${srcs.map(([id,s])=>{const r=R(id);return r?`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><a class="link" href="#r-${esc(id)}" style="min-height:0">${esc(r.title)}</a><div class="row" style="flex-wrap:nowrap;gap:4px"><select class="in" style="min-height:40px;width:auto;padding:6px 10px" data-shopf="${esc(id)}" aria-label="Batch size for ${esc(r.title)}">${[[0.5,'½×'],[1,'1×'],[2,'2×']].concat([0.5,1,2].includes(s.f)?[]:[[s.f,frac(s.f)+'×']]).map(([v,l])=>`<option value="${v}" ${s.f===v?'selected':''}>${l}</option>`).join('')}</select><button class="ib" data-act="shoprm" data-id="${esc(id)}" aria-label="Remove ${esc(r.title)} from list">${I.close}</button></div></div>`:''}).join('')}</div>`:''}
+ <form class="row" style="flex-wrap:nowrap;margin:14px 0" data-form="shopadd"><input class="in" name="t" placeholder="Add an item (e.g. waffle cones)" aria-label="Add a custom item"><button class="btn" aria-label="Add">${I.plus}</button></form>
+ ${items.length?CATS.filter(c=>by[c]).map(c=>`<div class="shopg"><h3>${c}</h3><ul class="ing">${by[c].map(i=>`<li><label><input type="checkbox" data-shopchk="${esc(i.key)}" ${S.shop.checked[i.key]?'checked':''}><span class="amt">${i.custom&&!i.amt?'':fmtAmt(i.amt,i.unit)}</span><span class="nm">${esc(i.name)}${i.srcs.length>1?` <span class="muted small">· ${i.srcs.length} recipes</span>`:''}</span><button class="ib" data-act="shopdel" data-k="${esc(i.key)}" aria-label="Remove ${esc(i.name)}">${I.close}</button></label></li>`).join('')}</ul></div>`).join('')
+ +`<div class="row" style="margin:22px 0"><button class="btn sec sm" data-act="shopclear">Clear purchased</button><button class="btn sec sm" data-act="shopcopy">${I.copy} Copy list</button><button class="btn sec sm" data-act="shopshare">${I.share} Share</button><button class="btn sm soft" data-act="shopall" style="color:#9E2F45">Clear all</button></div>`
+ :'<div class="empty"><h3>Your list is empty</h3><p>Add ingredients from any recipe — they’ll be grouped by aisle and combined when two recipes need the same thing.</p></div>'}</div>`,nav:''}};
+function shopText(){const items=mergedShop(),by={};items.forEach(i=>(by[i.cat]=by[i.cat]||[]).push(i));
+ return 'Churned. — Shopping list\n'+CATS.filter(c=>by[c]).map(c=>'\n'+c.toUpperCase()+'\n'+by[c].map(i=>`${S.shop.checked[i.key]?'✓':'☐'} ${i.custom&&!i.amt?'':fmtAmt(i.amt,i.unit)+' '}${i.name}`).join('\n')).join('\n')}
+
+/* ---------- Search ---------- */
+let Q='';
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 2;const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ');
+function hay(r){return norm([r.title,(r.alt||[]).join(' '),collName(r),r.desc,r.inspiration,r.base,(r.components||[]).join(' '),ingList(r).map(i=>i.name).join(' '),(r.allergens||[]).join(' '),r.alcohol?'alcohol spirits adults':'',r.eggless?'eggless egg-free':'',r.coll==='seasonal'?'christmas holiday seasonal':''].join(' '))}
+function search(q){q=norm(q).trim();if(!q)return {res:[]};
+ if(/nut[\s-]?free|no nuts|without nuts/.test(q))return {res:ALL().filter(r=>!(r.allergens||[]).some(a=>NUTS.includes(a))),note:'Recipes with no nuts in the listed ingredients. This can’t rule out cross-contact — always check packaging.'};
+ if(/egg[\s-]?free|eggless|no eggs/.test(q))return {res:ALL().filter(r=>r.eggless)};
+ if(/alcohol[\s-]?free|no alcohol|kid/.test(q))return {res:ALL().filter(r=>!r.alcohol)};
+ const words=q.split(/\s+/).filter(Boolean);
+ const res=ALL().map(r=>{const h=hay(r),hw=h.split(/[^a-z0-9]+/);let score=0;
+  for(const w of words){if(h.includes(w)){score+=norm(r.title).includes(w)?10:3;continue}
+   if(w.length>=4&&hw.some(x=>x.length>=3&&lev(w,x)<=1)){score+=1;continue}
+   if(w.length>=4&&hw.some(x=>x.startsWith(w.slice(0,-1)))){score+=1;continue}return null}
+  return {r,score}}).filter(Boolean).sort((a,b)=>b.score-a.score||(a.r.n||99)-(b.r.n||99)).map(x=>x.r);
+ return {res}}
+function searchResults(){const {res,note}=search(Q);if(!Q.trim())return `<p class="muted" style="margin-top:20px">Try a flavor, an ingredient, or a collection.</p><div class="tabs" style="flex-wrap:wrap;margin:0">${['vanilla','chocolate','strawberry','caramel','Christmas','nut-free','egg-free','Signature Reserve'].map(s=>`<button data-act="sq" data-q="${s}">${s}</button>`).join('')}</div>`;
+ return (note?`<div class="notebox">${esc(note)}</div>`:'')+(res.length?`<p class="small muted" style="margin:14px 0 8px">${res.length} flavor${res.length>1?'s':''}</p><div class="grid">${res.map(card).join('')}</div>`:'<div class="empty"><h3>No flavors found.</h3><p>Try another ingredient or recipe name.</p></div>')}
+V.search=()=>({top:topbar({back:1,title:'Search'}),html:`<div class="read" style="padding-top:8px"><div class="sbar">${I.search.replace('<svg','<svg width="22" height="22"')}<input id="q" type="search" value="${esc(Q)}" placeholder="Search flavors & ingredients" aria-label="Search recipes" autofocus autocomplete="off"></div><div id="sres">${searchResults()}</div></div>`});
+
+/* ---------- About, letter, certificate, guide ---------- */
+const LETTER=`<p class="mark" style="font-size:34px;margin-bottom:6px">Welcome to Churned.</p><p style="font-family:var(--fh);font-weight:800;font-size:20px;line-height:1.35">Your kitchen.<br>Your creamery.<br>Endless possibilities.</p>
+<p>Congratulations, Mom! You’re officially the proud owner of your very own creamery.</p><p>No investors. No employees. No business plan. Just a freezer, a little imagination, and an uncompromising appreciation for really good ice cream.</p>
+<p>This Christmas, I wanted to give you something a little different. Something that wasn’t simply a gift to unwrap, but an experience to explore, enjoy, and make your own.</p><p>And so, Churned was born.</p>
+<p>Built around a simple philosophy — quality in, extraordinary out — Churned is a celebration of premium ingredients, timeless flavors, culinary creativity, and the joy of making something exceptional from scratch.</p>
+<p>From timeless classics to imaginative new creations, every collection invites you to discover just how extraordinary homemade ice cream can be.</p>
+<p>Follow the recipes. Experiment with ingredients. Invent your own flavors. Create something nobody has tasted before.</p><p>There are no rules about where this has to go.</p>
+<p>Perhaps it’s a Sunday afternoon hobby. Perhaps it’s the beginning of a new family tradition. Perhaps you’ll become the neighborhood’s most sought-after ice cream maker.</p>
+<p>The possibilities are yours.</p><p>Most importantly, have fun with it.</p><p>Merry Christmas, Mom.</p><p><i>Made with love, especially for you.</i></p><p class="sig">Love,<br>Jordan</p>`;
+const CERT=`<div class="cert certprint"><div class="in"><div class="mark">CHURNED.</div><div class="tt">CERTIFICATE OF FOUNDING OWNERSHIP</div><p>This certifies that</p><div class="who">Mom</div><p>is officially recognized as the</p><div class="role">Founding Owner and Executive Ice Cream Maker</div><p>of Churned.</p><div class="rule" style="margin:20px 30px"></div><p>Established December 25, 2026.</p><p class="no">FOUNDING CERTIFICATE NO. 001 OF 001</p><p style="margin-top:14px;font-style:italic">Your kitchen. Your creamery. Endless possibilities.</p><p style="margin-top:20px" class="small muted">Presented with love by</p><p style="font-family:var(--fh);font-weight:800;font-size:22px">Jordan Kling</p></div></div>`;
+V.letter=()=>({top:topbar({back:1,title:'A letter from Jordan'}),html:`<div class="read letter" style="padding-top:14px;padding-bottom:30px">${LETTER}</div>`,nav:''});
+V.cert=()=>({top:topbar({back:1,title:'Founding certificate'}),html:`<div class="read" style="padding-top:18px">${CERT}<div class="row noprint" style="justify-content:center;margin:22px 0"><button class="btn" data-act="certimg">${I.save} Save as image</button><button class="btn sec" data-act="certprint">${I.print} Print or PDF</button></div><p class="small muted" style="text-align:center">A sentimental founding certificate for a personal creamery — not a legal document.</p></div>`,nav:''});
+function certCanvas(){const W=1200,H=1560,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#B9D9EC';x.fillRect(0,0,W,H);x.fillStyle='#FFFDF7';x.fillRect(60,60,W-120,H-120);x.strokeStyle='#C58E50';x.lineWidth=5;x.strokeRect(100,100,W-200,H-200);x.lineWidth=2;x.strokeRect(122,122,W-244,H-244);
+ x.textAlign='center';x.fillStyle='#493126';const F='Nunito, ui-rounded, system-ui, sans-serif',B='"Plus Jakarta Sans", system-ui, sans-serif';
+ const t=(s,y,f)=>{x.font=f;x.fillText(s,W/2,y)};
+ t('CHURNED.',300,`900 104px ${F}`);x.fillStyle='#7A5426';t('C E R T I F I C A T E   O F   F O U N D I N G   O W N E R S H I P',390,`800 26px ${B}`);x.fillStyle='#493126';
+ t('This certifies that',520,`500 36px ${B}`);t('Mom',660,`900 128px ${F}`);t('is officially recognized as the',770,`500 36px ${B}`);t('Founding Owner and',870,`800 54px ${F}`);t('Executive Ice Cream Maker',940,`800 54px ${F}`);t('of Churned.',1020,`500 36px ${B}`);
+ const g=x.createLinearGradient(300,0,900,0);g.addColorStop(0,'rgba(197,142,80,0)');g.addColorStop(.5,'#C58E50');g.addColorStop(1,'rgba(197,142,80,0)');x.fillStyle=g;x.fillRect(300,1080,600,2);x.fillStyle='#493126';
+ t('Established December 25, 2026.',1160,`600 34px ${B}`);x.fillStyle='#7A5426';t('FOUNDING CERTIFICATE NO. 001 OF 001',1220,`800 26px ${B}`);x.fillStyle='#493126';
+ t('Your kitchen. Your creamery. Endless possibilities.',1300,`italic 500 30px ${B}`);t('Presented with love by',1380,`500 26px ${B}`);t('Jordan Kling',1430,`800 42px ${F}`);return c}
+async function certImage(){try{await document.fonts.ready}catch(e){}const c=certCanvas(),url=c.toDataURL('image/png');
+ let shared=false;try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'Churned-Founding-Certificate.png',{type:'image/png'});if(!EMBED&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Churned founding certificate'});shared=true}}catch(e){if(e&&e.name==='AbortError')shared=true}
+ if(!shared)sheet(`<h2>Your certificate</h2><p class="muted">Press and hold the image, then choose <b>Save to Photos</b>.</p><img src="${url}" alt="Churned founding certificate" style="width:100%;border-radius:10px"><button class="btn wide" style="margin-top:14px" data-act="close">Done</button>`)}
+const CONST=[['Quality shall never be compromised.','Quality comes first. Never sacrifice flavor, freshness, or craftsmanship for convenience.'],['Only the finest ingredients shall enter our kitchen.','Choose fresh dairy, authentic vanilla, ripe fruit, and exceptional chocolate.'],['Cleanliness is non-negotiable.','Wash hands, sanitize equipment and work surfaces, and maintain safe ingredient temperatures.'],['Respect the craft.','Measure carefully and give every batch the time it deserves.'],['Real flavor comes first.','Let ingredients shine through thoughtful balance.'],['Creativity shall be encouraged.','Experiment and discover something unexpected.'],['Every batch is an opportunity to improve.','Taste, learn, document, and refine.'],['Good ice cream is meant to be shared.','Make it for the people who make life a little sweeter.'],['Every scoop shall be made with love.','Take pride in the details.'],['Above all, thou shalt have fun.','The kitchen is a place for joy, laughter, and discovery.']];
+const GUIDE=[['The Beginning','Extraordinary ice cream begins with simple ingredients, patience, and care. Nothing here requires a professional kitchen — just attention.'],
+ ['The Creamery Essentials','A digital scale and an instant-read thermometer matter more than anything else. Add a heavy saucepan, a whisk, a silicone spatula, a fine-mesh sieve, an ice-water bath, and freezer-safe containers.'],
+ ['Ingredients Matter','Cream brings richness, milk lightens it, sugar softens the freeze, and egg yolks add body and silkiness. Flavorings and inclusions should be the best you can find, because cold mutes flavor.'],
+ ['The Science of the Scoop','Ice cream is tiny ice crystals, fat, and air held in a sweet syrup. Sugar lowers the freezing point so it stays scoopable; fat and yolks keep crystals small; excess water makes it icy. Fast cooling and churning keep everything smooth.'],
+ ['Mastering the Method','Warm gently. Temper slowly. Cook custard to 170–175°F by thermometer. Cool quickly to 40°F. Age for flavor and body. Churn to soft-serve, then harden at 0°F or colder.'],
+ ['Your First Creation','Madagascar Vanilla Bean is the benchmark. Make it first, record it carefully, and every other recipe will make more sense.'],
+ ['Discover the Collections','The Classics, From the European Creamery, The Fruit Orchard, American Favorites, Creamery Specialties, Signature Reserve, and the Seasonal Collection.'],
+ ['The Churned Laboratory','When you’re ready, start inventing. Change one thing at a time, write everything down, and taste honestly.']];
+const TROUBLE=[['Ice cream is too icy','Excess free water, slow cooling, under-reduced fruit, poor storage, or thawing and refreezing.'],['Ice cream is too hard','The formulation’s balance, a very cold freezer, or too little sugar. Let it temper a few minutes before scooping.'],['Ice cream is too soft','Too much alcohol or sugar, a machine bowl that wasn’t cold enough, or not enough hardening time.'],['Custard is grainy','Too much heat, not enough stirring, or tempering too quickly. If dairy has been left warm too long, discard it — don’t try to rescue it.'],['Swirls disappear','Mixed too aggressively. Layer the swirl while packing instead.'],['Mix-ins are too hard','Some inclusions freeze very firm. Cut them smaller, or add them at serving next time.']];
+const PANTRY={'Dairy and eggs':['Pasteurized heavy cream','Whole milk','Egg yolks','Full-fat cream cheese','Unsalted butter','Milk powder'],'Sweeteners':['Granulated sugar','Brown sugar','Dextrose','Pure maple syrup','Honey','Molasses','Powdered sugar','Demerara sugar'],'Chocolate':['Premium dark chocolate','Dutch-process cocoa','High-quality couverture','Chocolate sandwich cookies','Peanut butter cups'],'Vanilla and flavorings':['Madagascar Bourbon vanilla beans','Pure vanilla extract','Vanilla bean paste','Peppermint extract','Orange extract','Culinary lavender','Ground ginger','Cinnamon','Ground cloves'],'Nuts and specialty':['Unsweetened pistachio paste','Unsweetened hazelnut paste','Peanut butter','Pecans','Walnuts','Pistachios','Coconut milk','Shredded coconut'],'Fruit':['Strawberries','Raspberries','Blueberries','Cherries','Peaches','Lemons','Oranges','Key limes','Bananas'],'Signature Reserve (adults only, optional)':['Bourbon','White rum','Tequila','Luxardo cherries','Angostura bitters']};
+V.about=()=>{const acc=(t,b,o)=>`<details class="acc" ${o?'open':''}><summary>${t}</summary><div class="b">${b}</div></details>`;
+ return {top:topbar({back:1,title:'About Churned'}),html:`<div class="read"><div style="background:var(--blue);border-radius:30px;padding:28px 22px;margin-top:8px;text-align:center"><span class="est">EST. 2026</span><h1 class="mark" style="font-size:72px;margin:6px 0">Churned.</h1><p style="font-weight:700;margin:0">Simple pleasures. Extraordinary flavors.</p></div>
+ <div class="grid" style="margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))"><a class="btn soft" href="#letter">${I.letter} The letter</a><a class="btn soft" href="#cert">${I.cert} Certificate</a></div>
+ <button class="btn sec wide" data-act="replay" style="margin-top:10px">Replay the welcome</button>
+ <h2 class="h-sec">The Founder’s Guide</h2>
+ ${acc('The Churned Constitution',`<p><b>Our mission.</b> To turn the finest ingredients into extraordinary homemade ice cream, celebrating craftsmanship, creativity, and the joy of sharing something made with love.</p>${CONST.map(([h,t],k)=>`<div class="princ"><b class="n">${k+1}</b><div><b>${h}</b> ${t}</div></div>`).join('')}<p style="font-family:var(--fh);font-weight:900;font-size:20px;margin-top:14px">Quality in. Extraordinary out.</p>`)}
+ ${acc('Eight principles',GUIDE.map(([h,t],k)=>`<div class="princ"><b class="n">${pad2(k+1)}</b><div><b>${h}.</b> ${t}</div></div>`).join(''))}
+ ${acc('Creamery equipment',`<ul class="ing">${EQUIP.base.concat(['Immersion or countertop blender','Measuring spoons','Heatproof containers','Ice cream scoop','Microplane or fine grater','Airtight ingredient storage']).map((e,k)=>`<li><label><input type="checkbox" data-eq="${k}" ${S.prefs['eq'+k]?'checked':''}><span class="nm">${e}</span></label></li>`).join('')}</ul><p class="small muted" style="margin-top:10px">Optional: vanilla bean tools, a nut grinder, specialty pastry tools. Always follow your ice cream maker’s own instructions — capacities differ.</p>`)}
+ ${acc('The creamery pantry',Object.entries(PANTRY).map(([k,v])=>`<div class="gname">${k}</div><p>${v.join(' · ')}</p>`).join('')+'<p class="small muted">Alcohol is never required to enjoy Churned.</p>')}
+ ${acc('The perfect scoop — troubleshooting',TROUBLE.map(([h,t])=>`<p><b>${h}.</b> ${t}</p>`).join('')+'<p class="small muted">General considerations, not guaranteed diagnoses.</p>')}
+ ${acc('Serving inspiration',`<p>The Churned way: baby-blue ramekins, a good scoop, clean glassware, and understated garnishes.</p><ul class="plain"><li><b>Classic scoop</b> — in a chilled ramekin.</li><li><b>Milkshake</b> — three scoops, a splash of cold milk, blended briefly.</li><li><b>Sundae</b> — warm sauce, something crunchy, a cherry.</li><li><b>Affogato</b> — vanilla with a double espresso in its own vessel, poured at the table.</li><li><b>Ice cream sandwiches</b> — between two cookies, then refrozen.</li></ul>`)}
+ ${acc('The Churned universe',`<p>Churned lives beyond this app: a 68-page Founding Edition cookbook, a powder-blue storefront with chocolate-brown lettering, an Airstream-inspired walk-up trailer, and a home creamery cart in powder blue with strawberry-pink trim and a walnut top.</p><p><b>The uniform:</b> powder-pink shirt, white tie, chocolate-brown apron with only the wordmark, powder-blue hat, ivory trousers, white sneakers — and an oval name tag.</p><div class="panel"><div class="gname" style="margin-top:0">The creamery menu</div>${[['Signature scoop','$5'],['Milkshake','$6'],['Sundae','$7'],['Affogato with double espresso','$8']].map(([a,b])=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)"><span>${a}</span><b>${b}</b></div>`).join('')}<p class="small muted" style="margin:8px 0 0">For family only. Payment accepted in hugs.</p></div><p class="small muted" style="margin-top:12px">The cart’s plaque: Founding Owner · No. 001 of 001 · Christmas 2026 · Love, Jordan.</p>`)}
+ <h2 class="h-sec">Your app</h2>
+ ${acc('Add Churned to your Home Screen',`<ol style="padding-left:20px"><li>Open Churned in Safari.</li><li>Tap <b>Share</b>.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p class="small muted">${STANDALONE?'You’re already using the Home Screen app.':EMBED?'This works from Churned’s own web address — not from inside another app’s preview.':'Once added, Churned opens full-screen and works without internet.'}</p>`)}
+ ${acc('Settings',`<label class="ckpill" style="cursor:pointer"><input type="checkbox" data-pref="c" ${S.prefs.c?'checked':''} style="width:22px;height:22px"> Show Celsius alongside Fahrenheit</label>${'Notification' in window?`<button class="ckpill" data-act="notif">${I.timer.replace('<svg','<svg width="22" height="22"')} ${Notification.permission==='granted'&&S.prefs.notif?'Timer alerts are on':'Allow timer alerts'}</button><p class="small muted" style="margin-top:8px">Alerts show while Churned is open or recently used. iPhone may not deliver them once the app is fully closed — keep an eye on the timer for long waits.</p>`:''}`)}
+ ${acc('Back up your creamery',`<p>Your recipes, notes, and batches are saved privately on this device${mem?' — <b>but this browser isn’t allowing storage right now, so nothing will be kept after you leave</b>':''}. They don’t sync between devices. Back them up now and then.</p><a class="btn" href="#backup">${I.save} Export or restore</a>`)}
+ ${acc('Privacy',`<p>No accounts, no ads, no tracking. Nothing you write leaves this device unless you share or export it yourself.</p>`)}
+ <p style="text-align:center;margin:40px 0 10px;font-family:var(--fh);font-weight:800;font-size:19px;line-height:1.5">Create something special.<br>The possibilities are endless.<br><i>Love, Jordan.</i></p><p class="small muted" style="text-align:center">Churned. Founding Edition · Christmas 2026</p></div>`,nav:''}};
+
+/* ---------- backup ---------- */
+function backupObj(){const {custom,batches,fav,prefs,shop,tested,founding,checks,scale}=S;return {format:'churned-backup',version:1,exportedAt:new Date().toISOString(),data:{custom,batches,fav,prefs,shop,tested,founding,checks,scale}}}
+let RESTORE=null;
+V.backup=()=>{const n=Object.keys(S.custom).length,b=S.batches.length;return {top:topbar({back:1,title:'Back up'}),html:`<div class="read"><h1 class="h-coll" style="margin:8px 0">Export my creamery</h1><p class="muted">${n} personal recipe${n===1?'':'s'}, ${b} batch${b===1?'':'es'}, ${S.fav.length} favorite${S.fav.length===1?'':'s'}. Save the backup somewhere safe — Notes, Files, or an email to yourself.</p>
+ <div class="row"><button class="btn" data-act="exportdl">${I.save} Save backup file</button><button class="btn sec" data-act="exportcopy">${I.copy} Copy backup</button></div>
+ <h1 class="h-coll" style="margin:34px 0 8px">Restore my creamery</h1><p class="muted">Choose a backup file, or paste a copied backup.</p>
+ <label class="btn sec" style="cursor:pointer">Choose file<input type="file" accept=".json,application/json,text/plain" data-restorefile hidden></label>
+ <label class="fld"><span>Or paste it here</span><textarea class="in" id="restoretxt" placeholder='{"format":"churned-backup", …}'></textarea></label><button class="btn soft" data-act="restorecheck">Check backup</button>
+ <div id="restoresum"></div></div>`,nav:''}};
+function checkBackup(txt){try{const o=JSON.parse(txt);if(!o||o.format!=='churned-backup'||!o.data)throw 0;const d=o.data;
+ if(d.custom&&typeof d.custom!=='object')throw 0;if(d.batches&&!Array.isArray(d.batches))throw 0;RESTORE=d;
+ const n=Object.keys(d.custom||{}).length,b=(d.batches||[]).length;
+ $('#restoresum').innerHTML=`<div class="panel" style="margin-top:16px"><b>Backup from ${esc(new Date(o.exportedAt).toLocaleString())}</b><p class="muted">${n} personal recipes · ${b} batches · ${(d.fav||[]).length} favorites</p>
+ <div class="row"><button class="btn" data-act="restore" data-m="merge">Merge with what’s here</button><button class="btn sec" data-act="restore" data-m="replace" style="color:#9E2F45;box-shadow:inset 0 0 0 2px #9E2F45">Replace everything</button></div><p class="small muted" style="margin-top:8px">Merge keeps everything on this device and adds anything missing.</p></div>`}
+ catch(e){RESTORE=null;$('#restoresum').innerHTML='<div class="notebox" style="border-color:#9E2F45">That doesn’t look like a Churned backup. Check that the whole thing was copied.</div>'}}
+function cleanRecipe(r){if(!r||typeof r!=='object'||!r.id||!/^[\w-]{1,40}$/.test(r.id))return null;r.title=String(r.title||'Untitled').slice(0,120);r.groups=Array.isArray(r.groups)?r.groups:[];r.steps=Array.isArray(r.steps)?r.steps:[];r.photo=safeImg(r.photo);r.accent=/^#[0-9a-f]{3,8}$/i.test(r.accent||'')?r.accent:'#B9D9EC';return r}
+async function doRestore(m){const d=RESTORE;if(!d)return;
+ if(m==='replace'&&!(await ask({title:'Replace everything?',body:'This removes all recipes, batches, and notes on this device and replaces them with the backup. This can’t be undone.',ok:'Replace',danger:true,typed:'REPLACE'})))return;
+ const cust={};Object.values(d.custom||{}).forEach(r=>{r=cleanRecipe(r);if(r)cust[r.id]=r});const bats=(d.batches||[]).filter(b=>b&&b.id&&/^[\w-]{1,40}$/.test(b.id)).map(b=>(b.photos=(b.photos||[]).map(safeImg).filter(Boolean),b));
+ if(m==='replace'){Object.assign(S,{custom:cust,batches:bats,fav:d.fav||[],tested:d.tested||[],founding:d.founding||null,checks:d.checks||{},scale:d.scale||{}});if(d.shop)S.shop=Object.assign(DEF().shop,d.shop);if(d.prefs)S.prefs=Object.assign(S.prefs,d.prefs)}
+ else{Object.keys(cust).forEach(k=>{if(!S.custom[k])S.custom[k]=cust[k]});const ids=new Set(S.batches.map(b=>b.id));let mx=S.batches.reduce((a,b)=>Math.max(a,b.n||0),0);
+  bats.forEach(b=>{if(!ids.has(b.id)){if(S.batches.some(x=>x.n===b.n))b.n=++mx;else mx=Math.max(mx,b.n);S.batches.push(b)}});
+  S.fav=[...new Set(S.fav.concat(d.fav||[]))];S.tested=[...new Set(S.tested.concat(d.tested||[]))];if(!S.founding&&d.founding)S.founding=d.founding}
+ save();flush();RESTORE=null;toast('Creamery restored');location.hash='mine'}
+
+V.missing=()=>({top:topbar({back:1}),html:`<div class="read empty"><h3>This page melted away.</h3><p>The recipe or record couldn’t be found.</p><a class="btn" href="#home">Back to Churned</a></div>`});
+
+/* ---------- onboarding ---------- */
+let OB=0;
+function onboarding(){const scr=[
+ `<div class="ob" style="background:var(--blue)"><div class="c" style="text-align:center"><span class="est">EST. 2026</span><h1 class="mark" style="margin:10px 0 18px">Churned.</h1><p style="font-weight:700;font-size:18px">Simple pleasures. Extraordinary flavors.</p></div><button class="btn wide" style="max-width:420px;margin:0 auto" data-act="ob">Open your gift</button>`,
+ `<div class="ob" style="background:var(--blue)"><div class="c" style="text-align:center"><h1 class="h-hero" style="font-size:clamp(42px,12vw,64px)">Congratulations, Mom!</h1><p style="font-size:20px;margin:18px 0 8px">You are officially the founding owner of your very own creamery.</p><p class="est" style="margin-top:12px">DECEMBER 25, 2026</p></div><button class="btn wide" style="max-width:420px;margin:0 auto" data-act="ob">Welcome to Churned</button>`,
+ `<div class="ob" style="background:var(--cream)"><div class="c letter" style="justify-content:flex-start">${LETTER}</div><button class="btn wide" style="max-width:420px;margin:20px auto 0" data-act="ob">Continue</button>`,
+ `<div class="ob" style="background:var(--blue)"><div class="c">${CERT}<div class="row" style="justify-content:center;margin-top:16px"><button class="btn sm soft" data-act="certimg">${I.save} Save image</button></div></div><button class="btn wide" style="max-width:420px;margin:20px auto 0" data-act="ob">Continue</button>`,
+ `<div class="ob" style="background:var(--blue)"><div class="c" style="text-align:center"><h1 class="h-hero" style="font-size:clamp(38px,10vw,58px)">Every great creamery begins with a single scoop.</h1><p style="font-size:19px;margin:16px 0 0">The beginning of something sweet.</p></div><div style="display:grid;gap:10px;max-width:420px;width:100%;margin:0 auto"><button class="btn wide" data-act="obdone" data-to="r-vanilla">Make your first batch</button><button class="btn sec wide" data-act="obdone" data-to="home">Explore the collections</button></div>`];
+ return scr[OB]+`<div class="dots" aria-label="Step ${OB+1} of 5">${scr.map((_,k)=>`<i class="${k===OB?'on':''}"></i>`).join('')}</div>${OB?`<button class="link" style="margin:6px auto 0" data-act="obback">Back</button>`:''}</div>`}
+
+/* ============ router & render ============ */
+let lastHash=null;
+function render(keep){const app=$('#app');
+ if(!S.onb){app.innerHTML=onboarding();document.body.className='';renderDock();return}
+ const h=(location.hash||'#home').slice(1),m=h.match(/^(r|cook|lab|batch|newbatch|editbatch)-(.+)$/);
+ let v;try{v=m?(m[1]==='r'?V.recipe(m[2]):V[m[1]](m[2])):(V[h]?V[h]():V.missing())}catch(e){console.error(e);v={top:topbar({back:1}),html:`<div class="read empty"><h3>Something went wrong.</h3><p>Your notes are safe. Try going back.</p><a class="btn" href="#home">Back to Churned</a></div>`}}
+ document.body.className=v.cls||'';const y=scrollY;
+ app.innerHTML=(v.top||'')+'<main id="main">'+v.html+'</main>'+(v.cook?'':nav(v.nav));
+ if(keep)scrollTo(0,y);else if(lastHash!==h)scrollTo(0,0);lastHash=h;renderDock();
+ const af=$('[autofocus]',app);if(af&&!keep&&!('ontouchstart' in window))af.focus();
+ if(h==='search'){const q=$('#q');if(q&&!keep){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+addEventListener('hashchange',()=>{closeSheet();render()});
+
+function back(){if(history.length>1)history.back();else location.hash='home'}
+function menuSheet(){sheet(`<h2>Churned.</h2><div class="menu">
+ <a href="#about" data-act="close">${I.info} About Churned</a><a href="#letter" data-act="close">${I.letter} The letter</a><a href="#cert" data-act="close">${I.cert} Founding certificate</a>
+ <a href="#search" data-act="close">${I.search} Search</a><a href="#shop" data-act="close">${I.bag} Shopping list</a><button data-act="timers">${I.timer} Timers</button>
+ <a href="#lab" data-act="newlab">${I.flask} New recipe</a><a href="#journal" data-act="close">${I.book} Batch journal</a><a href="#backup" data-act="close">${I.save} Back up my creamery</a></div>`,{label:'Menu'})}
+function timersSheet(){sheet(`<h2>Timers</h2><div id="timerlist">${timerRows()}</div>
+ <form class="row" style="flex-wrap:nowrap;margin-top:16px" data-form="newtimer"><input class="in" name="m" inputmode="decimal" placeholder="Minutes" aria-label="Minutes" style="max-width:120px"><input class="in" name="l" placeholder="Label (optional)" aria-label="Label"><button class="btn" aria-label="Start timer">${I.play}</button></form>
+ <div class="tabs" style="margin-top:10px;flex-wrap:wrap">${[5,10,15,20,25,30,60,240].map(m=>`<button data-act="quicktimer" data-m="${m}">${m>=60?m/60+' hr':m+' min'}</button>`).join('')}</div>
+ <p class="small muted" style="margin-top:14px">Timers keep correct time even if you switch apps. They’re reminders — let texture and your thermometer decide.</p>`,{label:'Timers'})}
+
+/* ============ events ============ */
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
+ const h=(location.hash||'#home').slice(1),rid=(h.match(/^(?:r|cook)-(.+)$/)||[])[1];
+ if(el.tagName==='BUTTON'||a==='fav')e.preventDefault();
+ switch(a){
+ case 'back':back();break;
+ case 'close':closeSheet();break;
+ case 'menu':menuSheet();break;
+ case 'timers':timersSheet();break;
+ case 't':tAct(el.dataset.id,el.dataset.a);break;
+ case 'quicktimer':addTimer(el.dataset.m+'-minute timer',+el.dataset.m);refreshTimersUI();break;
+ case 'fav':{e.stopPropagation();const i=S.fav.indexOf(id);i>=0?S.fav.splice(i,1):S.fav.push(id);save();toast(i>=0?'Removed from favorites':'Added to favorites');render(true);break}
+ case 'jump':$('#c-'+el.dataset.c)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});break;
+ case 'tipoff':S.prefs.tip=true;save();render(true);break;
+ case 'scale':S.scale[rid]=+el.dataset.v;save();render(true);break;
+ case 'scalec':{const sh=sheet(`<h2>Custom batch size</h2><p class="muted">A multiplier from ¼ to 4. Every quantity — including those in the method — updates.</p><form data-form="scalec"><input class="in" name="f" inputmode="decimal" value="${factor(rid)}" autofocus aria-label="Batch multiplier"><button class="btn wide" style="margin-top:12px">Apply</button></form>`,{label:'Custom batch size'});break}
+ case 'chkall':{const r=R(rid);S.checks[rid]={};ingList(r).forEach(i=>S.checks[rid][i.id]=true);save();render(true);break}
+ case 'chkreset':delete S.checks[rid];save();render(true);break;
+ case 'shopadd':{const n=addToShop(rid,factor(rid),!!el.dataset.only);toast(n?`${n} item${n>1?'s':''} on your shopping list`:'Everything’s already checked off');render(true);break}
+ case 'mine':makeMine(id);break;
+ case 'develop':develop(id);break;
+ case 'delrec':if(await ask({title:'Delete this recipe?',body:'Your batch records for it stay in the journal.',ok:'Delete',danger:true})){delete S.custom[id];S.fav=S.fav.filter(x=>x!==id);save();location.hash='mine'}break;
+ case 'sharer':{const r=R(rid),f=factor(rid);shareText(r.title,recipeText(r,f));break}
+ case 'print':try{window.print()}catch(err){toast('Printing isn’t available here')}break;
+ case 'certprint':document.body.classList.add('printing-cert');try{window.print()}catch(err){}setTimeout(()=>document.body.classList.remove('printing-cert'),500);break;
+ case 'certimg':certImage();break;
+ case 'cook':{const r=R(id);if(S.session&&S.session.rid!==id&&R(S.session.rid)){if(!(await ask({title:'Start a new batch?',body:`You’re partway through ${esc(R(S.session.rid).title)}. Starting this one ends that session (your notes and timers stay).`,ok:'Start new batch'})))return;S.session=null}
+  if(S.session&&S.session.rid===id&&S.session.f!==factor(id)){S.session.f=factor(id)}location.hash='cook-'+id;break}
+ case 'next':{S.session.i++;save();render();break}
+ case 'prev':{S.session.i=Math.max(0,S.session.i-1);save();render();break}
+ case 'tempok':{const i=S.session.i;S.session.ok[i]=!S.session.ok[i];save();render(true);break}
+ case 'steptimer':{const r=R(rid);addTimer(r.title+' · '+el.dataset.l,+el.dataset.min);break}
+ case 'exitcook':location.hash='r-'+rid;break;
+ case 'endcook':S.session=null;save();location.hash='r-'+rid;break;
+ case 'finishcook':break;
+ case 'wake':toggleWake();break;
+ case 'star':{const f=el.dataset.f,v=+el.dataset.v;if(f.startsWith('sub.'))BF.sub[f.slice(4)]=BF.sub[f.slice(4)]===v?0:v;else BF.rating=BF.rating===v?0:v;const g=el.parentElement;$$('button',g).forEach(b=>{const n=+b.dataset.v,cur=f.startsWith('sub.')?BF.sub[f.slice(4)]:BF.rating;b.setAttribute('aria-pressed',n<=cur);b.setAttribute('aria-checked',n===cur)});break}
+ case 'savebatch':saveBatch();break;
+ case 'delbatch':if(await ask({title:'Delete this batch?',body:'Its notes, ratings, and photos will be removed.',ok:'Delete',danger:true})){S.batches=S.batches.filter(b=>b.id!==BF.id);if(S.founding&&S.founding.id===BF.id)S.founding=null;BF=null;save();location.hash='journal'}break;
+ case 'bphotodel':BF.photos.splice(+el.dataset.k,1);render(true);break;
+ case 'newlab':LAB=null;closeSheet();break;
+ case 'labstep':{LAB.step=Math.min(6,Math.max(1,LAB.step+ +el.dataset.d));render();break}
+ case 'tpl':{const has=LAB.d.rows.some(r=>!r._concept)||LAB.d.steps.length;if(has&&!(await ask({title:'Replace ingredients and method?',body:'Choosing a foundation replaces the ingredients and steps you have so far.',ok:'Replace'})))return;applyTpl(el.dataset.k);render(true);toast('Foundation added — adjust anything');break}
+ case 'dup':{const v=$('#dupsel').value;if(!v){toast('Choose a recipe first');return}const r=R(v);if((LAB.d.rows.length||LAB.d.steps.length)&&!(await ask({title:'Replace ingredients and method?',body:`Copies ${esc(r.title)}’s ingredients and steps into your creation. The original stays unchanged.`,ok:'Copy them'})))return;
+  const rows=toRows(r);LAB.d.rows=rows;LAB.d.steps=(r.steps||[]).map(s=>({t:s.t,x:idsToNames(s.x,rows),temp:s.temp||'',timer:s.timer||'',warn:s.warn||''}));LAB.d.base='Based on '+r.title;LAB.d.source=r.id;if(!LAB.d.allergens.length)LAB.d.allergens=r.allergens||[];LAB.d.alcohol=LAB.d.alcohol||!!r.alcohol;render(true);toast('Copied');break}
+ case 'radd':LAB.d.rows.push({id:uid('i'),name:'',amt:'',unit:'g',group:'Flavoring',opt:false,note:''});render(true);setTimeout(()=>{const x=$$('[data-k="name"]');x[x.length-1]?.focus()},50);break;
+ case 'rdel':LAB.d.rows.splice(+el.dataset.k,1);render(true);break;
+ case 'rmv':{const k=+el.dataset.k,d=+el.dataset.d,r=LAB.d.rows;if(r[k+d]){[r[k],r[k+d]]=[r[k+d],r[k]];render(true)}break}
+ case 'sadd':LAB.d.steps.push({t:'',x:'',temp:'',timer:'',warn:''});render(true);break;
+ case 'tailtpl':LAB.d.steps=LAB.d.steps.concat(tail().map(s=>({t:s.t,x:s.x,temp:s.temp||'',timer:s.timer||'',warn:''})));render(true);break;
+ case 'sdel':LAB.d.steps.splice(+el.dataset.k,1);render(true);break;
+ case 'smv':{const k=+el.dataset.k,d=+el.dataset.d,r=LAB.d.steps;if(r[k+d]){[r[k],r[k+d]]=[r[k+d],r[k]];render(true)}break}
+ case 'tok':{const k=+el.dataset.k,ta=$('#stx'+k),tok='{'+el.dataset.l+'}';const s=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,s)+tok+' '+ta.value.slice(ta.selectionEnd??s);LAB.d.steps[k].x=ta.value;ta.focus();break}
+ case 'color':LAB.d.accent=el.dataset.c;$$('.colors button').forEach(b=>b.setAttribute('aria-pressed',b===el));break;
+ case 'labphotodel':LAB.d.photo='';render(true);break;
+ case 'labsave':if(el.dataset.s==='draft'&&!LAB.d.title.trim()){toast('Give it a name to save a draft');return}labSave(el.dataset.s);break;
+ case 'shoprm':S.shop.items=S.shop.items.filter(i=>i.src!==id);delete S.shop.srcs[id];save();render(true);break;
+ case 'shopdel':{const k=el.dataset.k;S.shop.items=S.shop.items.filter(i=>i.key!==k);delete S.shop.checked[k];save();render(true);break}
+ case 'shopclear':{const ks=Object.keys(S.shop.checked).filter(k=>S.shop.checked[k]);S.shop.items=S.shop.items.filter(i=>!ks.includes(i.key));ks.forEach(k=>delete S.shop.checked[k]);save();render(true);break}
+ case 'shopall':if(await ask({title:'Clear the whole list?',ok:'Clear',danger:true})){S.shop=DEF().shop;save();render(true)}break;
+ case 'shopcopy':copyText(shopText());break;
+ case 'shopshare':shareText('Churned shopping list',shopText());break;
+ case 'sq':Q=el.dataset.q;$('#q').value=Q;$('#sres').innerHTML=searchResults();break;
+ case 'replay':OB=0;S.onb=false;render();break;
+ case 'ob':OB=Math.min(4,OB+1);render();scrollTo(0,0);$('.ob')?.scrollTo(0,0);break;
+ case 'obback':OB=Math.max(0,OB-1);render();break;
+ case 'obdone':S.onb=true;save();flush();location.hash=el.dataset.to;render();break;
+ case 'notif':try{const p=await Notification.requestPermission();S.prefs.notif=p==='granted';save();toast(p==='granted'?'Timer alerts are on':'Alerts weren’t allowed — timers will still show on screen')}catch(err){toast('Alerts aren’t available here')}render(true);break;
+ case 'exportdl':{const t=JSON.stringify(backupObj());try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='churned-backup-'+todayISO()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(EMBED?'If nothing downloaded, use Copy backup':'Backup saved')}catch(err){copyText(t)}break}
+ case 'exportcopy':copyText(JSON.stringify(backupObj()));break;
+ case 'restorecheck':checkBackup($('#restoretxt').value);break;
+ case 'restore':doRestore(el.dataset.m);break;
+ }});
+document.addEventListener('change',async e=>{const t=e.target;const h=(location.hash||'#home').slice(1),rid=(h.match(/^(?:r|cook)-(.+)$/)||[])[1];
+ if(t.dataset.chk&&rid){S.checks[rid]=S.checks[rid]||{};if(t.checked)S.checks[rid][t.dataset.chk]=true;else delete S.checks[rid][t.dataset.chk];save();
+  const r=R(rid),tot=ingList(r).length,got=ingList(r).filter(i=>S.checks[rid][i.id]).length;const pg=$('#pg'),pt=$('#pgt');if(pg)pg.style.width=(got/tot*100)+'%';if(pt)pt.textContent=`${got} of ${tot} ingredients ready`}
+ else if(t.dataset.shopchk){S.shop.checked[t.dataset.shopchk]=t.checked;save()}
+ else if(t.dataset.shopf){const id=t.dataset.shopf;addToShop(id,+t.value,S.shop.srcs[id]?.only);render(true)}
+ else if(t.dataset.eq!=null){S.prefs['eq'+t.dataset.eq]=t.checked;save()}
+ else if(t.dataset.pref){S.prefs[t.dataset.pref]=t.checked;save()}
+ else if(t.dataset.bf!=null){BF[t.dataset.bf]=t.type==='checkbox'?t.checked:t.value}
+ else if(t.dataset.lab){const k=t.dataset.lab;if(k==='alcohol')LAB.d.alcohol=t.checked;else if(k==='allergensTxt')LAB.d.allergens=t.value.split(',').map(s=>s.trim()).filter(Boolean);else LAB.d[k]=t.value}
+ else if(t.dataset.row!=null){const r=LAB.d.rows[+t.dataset.row];r[t.dataset.k]=t.type==='checkbox'?t.checked:t.value}
+ else if(t.hasAttribute('data-bfphoto')&&t.files[0]){try{BF.photos=BF.photos||[];BF.photos.push(await readPhoto(t.files[0]));render(true)}catch(err){toast('That photo couldn’t be read')}}
+ else if(t.hasAttribute('data-labphoto')&&t.files[0]){try{LAB.d.photo=await readPhoto(t.files[0]);render(true)}catch(err){toast('That photo couldn’t be read')}}
+ else if(t.hasAttribute('data-restorefile')&&t.files[0]){const fr=new FileReader();fr.onload=()=>{$('#restoretxt').value=fr.result;checkBackup(fr.result)};fr.readAsText(t.files[0])}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){Q=t.value;$('#sres').innerHTML=searchResults()}
+ else if(t.dataset.bf!=null&&t.type!=='checkbox')BF[t.dataset.bf]=t.value;
+ else if(t.dataset.lab&&t.type!=='checkbox'){if(t.dataset.lab==='allergensTxt')LAB.d.allergens=t.value.split(',').map(s=>s.trim()).filter(Boolean);else LAB.d[t.dataset.lab]=t.value}
+ else if(t.dataset.row!=null&&t.type!=='checkbox')LAB.d.rows[+t.dataset.row][t.dataset.k]=t.value;
+ else if(t.dataset.st!=null)LAB.d.steps[+t.dataset.st][t.dataset.k]=t.value});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form,fd=new FormData(f);
+ if(k==='shopadd'){const t=String(fd.get('t')||'').trim();if(!t)return;S.shop.items.push({id:uid('s'),src:null,name:t,amt:0,unit:'',cat:catOf(t),key:'custom|'+t.toLowerCase()});save();render(true);setTimeout(()=>$('[name=t]')?.focus(),30)}
+ if(k==='newtimer'){const m=parseFloat(fd.get('m'));if(!(m>0)){toast('Enter minutes');return}addTimer(String(fd.get('l')||'').trim()||m+'-minute timer',m);refreshTimersUI();f.reset()}
+ if(k==='scalec'){let v=parseFloat(String(fd.get('f')).replace(',','.'));if(!(v>0)){toast('Enter a number like 1.5');return}v=Math.min(4,Math.max(0.25,v));const h=(location.hash||'').slice(1),rid=(h.match(/^r-(.+)$/)||[])[1];S.scale[rid]=v;save();closeSheet();render(true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim'))closeSheet();
+ if($('.cook')&&!$('#scrim')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){if(e.key==='ArrowRight')$('[data-act=next]')?.click();if(e.key==='ArrowLeft')$('[data-act=prev]')?.click()}});
+addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if($('.cook')&&wake===null){}}});
+
+function recipeText(r,f){const L=[`Churned. — ${r.title}`,r.n?`No. ${pad2(r.n)} · ${collName(r)}`:collName(r),`${factorLabel(f)} · ${yieldTxt(r,f)}`,'',r.desc||'',''];
+ (r.groups||[]).forEach(g=>{L.push(g.name.toUpperCase());g.items.forEach(i=>L.push(`• ${fmtAmt(i.amt*f,i.unit)} ${i.name}`));L.push('')});
+ L.push('METHOD');(r.steps||[]).forEach((s,k)=>L.push(`${k+1}. ${s.t}. ${plain(fill(s.x,r,f))}${s.temp?' ('+fmtTemp(s.temp)+')':''}`));
+ L.push('',`Allergens: ${(r.allergens||[]).join(', ')}`);if(r.alcohol)L.push('Contains alcohol. Adults only.');L.push('Observe your machine’s max fill line.','','Simple pleasures. Extraordinary flavors.');return L.join('\n')}
+
+/* ============ boot ============ */
+(async()=>{await load();
+ if(!location.hash&&S.onb)history.replaceState(null,'','#home');
+ render();setInterval(tick,500);
+ if('serviceWorker' in navigator&&!EMBED&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+})();
+}
+
+</script>
+</body>
+</html>
